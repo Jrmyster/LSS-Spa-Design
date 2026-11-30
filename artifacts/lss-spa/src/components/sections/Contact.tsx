@@ -1,54 +1,12 @@
 import { motion } from "framer-motion";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { MapPin, Phone, Mail, Clock, CheckCircle2, Navigation, Info } from "lucide-react";
+import { MapPin, Phone, Mail, MessageSquare, Clock, Navigation, Info } from "lucide-react";
 import { PartnerSpotlight } from "@/components/sections/PartnerSpotlight";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import { useSubmitContact, type ContactInput, contactSchema } from "@/hooks/use-contact";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 
 const MAPS_URL =
   "https://maps.google.com/?q=N89W16800+Appleton+Avenue,+Menomonee+Falls,+WI+53051";
 
 export function Contact() {
-  const { toast } = useToast();
-  const contactMutation = useSubmitContact();
-
-  const form = useForm<ContactInput>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: { name: "", email: "", phone: "", message: "" },
-  });
-
-  function onSubmit(data: ContactInput) {
-    contactMutation.mutate(data, {
-      onSuccess: () => {
-        toast({
-          title: "Message Sent!",
-          description: "Thank you for reaching out. We will get back to you shortly.",
-          variant: "default",
-        });
-        form.reset();
-      },
-      onError: (error) => {
-        toast({
-          title: "Error",
-          description: error.message || "Failed to send message. Please try again.",
-          variant: "destructive",
-        });
-      },
-    });
-  }
-
   return (
     <section id="contact" className="py-24 bg-background border-t border-border/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -204,97 +162,55 @@ export function Contact() {
             </div>
           </motion.div>
 
-          {/* Contact Form */}
+          {/* Direct Contact */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-border/50 relative overflow-hidden"
+            className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-border/50 relative overflow-hidden self-start"
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full"></div>
-            <h3 className="text-2xl font-display font-semibold mb-6 relative z-10">Send us a message</h3>
+            <div aria-hidden="true" className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full"></div>
+            <div className="relative z-10">
+              <h3 className="text-2xl font-display font-semibold mb-4">Contact Kim</h3>
+              <p className="text-muted-foreground mb-8">
+                Have a question about a treatment or your visit? Get in touch by email, phone, or text.
+              </p>
 
-            {contactMutation.isSuccess ? (
-              <div className="h-full flex flex-col items-center justify-center py-12 text-center relative z-10">
-                <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h4 className="text-2xl font-display mb-2">Message Sent</h4>
-                <p className="text-muted-foreground mb-8">We'll get back to you as soon as possible.</p>
-                <Button variant="outline" onClick={() => contactMutation.reset()}>Send another message</Button>
-              </div>
-            ) : (
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 relative z-10">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Jane Doe" className="bg-background/50 h-12 rounded-xl" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email Address</FormLabel>
-                          <FormControl>
-                            <Input type="email" placeholder="jane@example.com" className="bg-background/50 h-12 rounded-xl" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Phone <span className="text-muted-foreground font-normal">(Optional)</span></FormLabel>
-                          <FormControl>
-                            <Input type="tel" placeholder="(555) 000-0000" className="bg-background/50 h-12 rounded-xl" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="message"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Message</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="How can we help you today?"
-                            className="bg-background/50 min-h-[120px] resize-none rounded-xl"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button
-                    type="submit"
-                    className="w-full h-14 rounded-xl text-base"
-                    disabled={contactMutation.isPending}
-                  >
-                    {contactMutation.isPending ? "Sending..." : "Send Message"}
+              <div className="space-y-4">
+                <Button className="w-full h-14 rounded-xl text-base" asChild>
+                  <a href="mailto:lsswellness73@icloud.com">
+                    <Mail aria-hidden="true" />
+                    Email Kim
+                  </a>
+                </Button>
+                <p className="text-sm text-muted-foreground text-center break-all">
+                  lsswellness73@icloud.com
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Button variant="outline" className="w-full h-14 rounded-xl text-base" asChild>
+                    <a href="tel:+18339245620">
+                      <Phone aria-hidden="true" />
+                      Call
+                    </a>
                   </Button>
-                </form>
-              </Form>
-            )}
+                  <Button variant="outline" className="w-full h-14 rounded-xl text-base" asChild>
+                    <a href="sms:+18339245620">
+                      <MessageSquare aria-hidden="true" />
+                      Text
+                    </a>
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground text-center">
+                  (833) 924-5620
+                </p>
+              </div>
+
+              <p className="mt-6 text-sm text-muted-foreground">
+                Email and text buttons open your device’s apps so you can write and send your message.
+              </p>
+            </div>
           </motion.div>
 
         </div>
