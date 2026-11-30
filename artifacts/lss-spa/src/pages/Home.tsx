@@ -18,8 +18,6 @@ import { SummerSpecial } from "@/components/sections/SummerSpecial";
 import { Contact } from "@/components/sections/Contact";
 import { FirstVisit } from "@/components/sections/FirstVisit";
 import { Footer } from "@/components/Footer";
-import { FloatingBookButton } from "@/components/FloatingBookButton";
-import { EmailPopup } from "@/components/EmailPopup";
 
 export default function Home() {
   return (
@@ -48,8 +46,6 @@ export default function Home() {
       </main>
 
       <Footer />
-      <FloatingBookButton />
-      <EmailPopup />
     </div>
   );
 }

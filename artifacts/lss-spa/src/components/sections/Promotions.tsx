@@ -34,7 +34,7 @@ export function Promotions() {
     <section
       id="promotions"
       aria-labelledby="promotions-heading"
-      className="py-12 md:py-16 bg-background scroll-mt-24"
+      className="py-12 md:py-16 bg-background"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2
