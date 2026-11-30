@@ -1,6 +1,7 @@
 import { TopBanner } from "@/components/TopBanner";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/sections/Hero";
+import { Promotions } from "@/components/sections/Promotions";
 import { Services } from "@/components/sections/Services";
 import { StudioGallery } from "@/components/sections/StudioGallery";
 import { SignatureSpotlight } from "@/components/sections/SignatureSpotlight";
@@ -28,6 +29,7 @@ export default function Home() {
       
       <main>
         <Hero />
+        <Promotions />
         <SummerSpecial />
         <Services />
         <StudioGallery />
