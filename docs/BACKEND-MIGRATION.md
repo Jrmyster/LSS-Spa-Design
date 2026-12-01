@@ -40,6 +40,7 @@ env -u PORT -u BASE_PATH -u REPL_ID pnpm run build
 pnpm --filter @workspace/cloudflare-api exec wrangler --cwd ../.. deploy --dry-run
 pnpm run deploy:backend-preview --dry-run
 pnpm run test:backend-runtime
+pnpm run check:production
 ```
 
 The unit/integration tests use synthetic contacts and mock email transport. The runtime test uses Wrangler's actual workerd runtime, isolated local D1 and rate-limit bindings, applies the migration and exercises the real Worker and static assets. It does not deploy or send email. A local `Request.cf` lookup may fall back to a placeholder in a restricted network; the assertions still run against workerd.
@@ -122,14 +123,26 @@ The importer verifies checksums and validates names, emails, dates, IDs and non-
 
 ## Production cutover — requires Jared's approval
 
+The production target is prepared in `wrangler.production.jsonc`, but has not been deployed. It names a separate Worker/database, `lss-spa-production`, with no live-domain routes, real database ID, Access configuration, email credentials or retry schedule. Collection and email remain off. `pnpm run check:production` only bundles with Wrangler's dry-run mode and exercises the configuration with isolated local D1; it cannot publish, change DNS, send email or import live records.
+
+The explicit `cloudflare-production` build mode uses `/` for asset URLs even in GitHub Actions or when an old GitHub Pages `BASE_PATH` is present. It retains the existing Google tag once and uses the normal public robots/sitemap files. The runtime check verifies that script/CSS paths return actual assets, public pages have no preview no-index header, private routes deny access, and submissions/counters remain disabled before activation. Fetching HTML in that test does not execute Analytics or prove event receipt.
+
 1. Complete staging checks, confirm the intended production email sender and offer terms, and resolve the known website/menu discrepancies separately. Do not merge this branch alone into old `main`: it depends on the editor/source-recovery branches.
-2. Prepare a separate production Worker configuration and empty production D1 database, with writes and email off. Use the existing site production build at base `/` (a Cloudflare build must not accidentally use the repository's GitHub Pages subpath). Production retains the original Google tag in `artifacts/lss-spa/index.html`; verify exactly one loaded tag. Do not carry preview robots directives into production.
+2. Create an empty production D1 database and record its real ID in the prepared production configuration, with writes and email off. Use the existing site production build at base `/`. Production retains the original Google tag in `artifacts/lss-spa/index.html`; verify exactly one loaded tag. Do not carry preview robots directives into production. Protect the temporary production hostname with Access while pre-launch checks run.
 3. Protect production admin paths with the production Access application before enabling collection. Verify the direct Worker endpoint cannot bypass JWT checks. Keep the live site on Replit while this is tested.
 4. After the approved old-backend write freeze and final private export, apply schema and import into the **production** D1 database. Pass the real production config and absolute private SQL path to `wrangler d1 execute DB --remote --file ...`. Do not run the preview command against production by accident.
 5. Compare normalized claim counts, coupon totals, giveaway counts and both counters against the manifest; privately compare representative IDs/timestamps. Verify the outbox is empty. The import is resumable and recorded by source ID, but it is not a single transaction across the whole file. On failure, keep writes off, correct the issue and rerun the same checked import.
 6. The import uses `MAX` for cumulative counters and a source ledger, not addition. This prevents retry double-counting but requires a frozen old source and an unused new production database. It is not a synchronization system for two active backends.
 7. Only after Jared approves the specific cutover, attach/change the live domain, enable the already-tested production backend/email/retry trigger, and check booking/contact links and one authorized test claim from the custom domain. Reconcile any remaining old-endpoint submissions during DNS propagation; keep old writes frozen so they cannot silently diverge.
 8. Verify actual email receipt, admin sign-in, private data denial, D1 persistence and counters. Verify a test visit in the Analytics property's Realtime report separately. Finding the Google tag or a local visit count is not proof Google receives events.
+
+## Connect Kim's saves to the live site
+
+After the tested migration is approved, create a dedicated `production` branch from the reviewed combined source, not from the old `main`. Configure the separate `lss-spa-production` Worker's Git integration to build that branch with root `/`; its deploy command should explicitly use `wrangler.production.jsonc`. Its build hook runs `pnpm -w run build:production`, including content validation. Keep the editor and backend previews separate.
+
+Update Kim's Pages CMS link to that production branch only when its deployment is ready for live changes. The intended routine is one Pages CMS save → one Git commit → a successful Cloudflare production build → the changed content on `lssspawellness.com`. Test this from Kim's own accepted collaborator account using one approved small change, then verify the custom domain and mobile view. Free collaborator access is not limited to a single branch, so the correct saved editor link and clear branch instructions matter.
+
+No production branch, automatic live publishing connection or live-domain route has been created by these preparation steps. Kim's current editor link continues to update the existing preview.
 
 ## Rollback and cost boundaries
 

@@ -15,6 +15,7 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
 - This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation, content checks, TypeScript checks and the preview build. A passing GitHub check alone does not establish that Cloudflare deployed successfully.
 - Kim's Pages CMS invitation was sent with Jared's approval on November 30, 2026. The Collaborators screen shows **Invitation pending**. Invitations expire after 24 hours; Kim still needs to accept it and check an edit from her own account.
 - A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features. The isolated implementation and transfer plan are in [BACKEND-MIGRATION.md](BACKEND-MIGRATION.md) on `feat/cloudflare-backend`; deployment, real email delivery and live data transfer are still pending.
+- The backend branch also prepares a separate production configuration and checks its real asset paths, public indexing/Google tag, protected private routes and disabled collection using local storage. This preparation does not make Kim's edits live. A production branch, authenticated account setup, verified transfer and approved domain switch are still required.
 
 ## Kim's routine edits
 

@@ -28,7 +28,9 @@ if (!basePath) {
 }
 
 export default defineConfig(async ({ mode }) => ({
-  base: process.env.GITHUB_ACTIONS && !mode.endsWith("-preview")
+  base: mode === "cloudflare-production"
+    ? "/"
+    : process.env.GITHUB_ACTIONS && !mode.endsWith("-preview")
     ? "/LSS-Spa-Design/"
     : basePath,
   plugins: [

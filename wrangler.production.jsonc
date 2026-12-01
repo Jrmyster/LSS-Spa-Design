@@ -1,0 +1,43 @@
+{
+  // Prepared production target, not yet deployed or attached to the live domain.
+  // Configure a separate database and Access application before activation.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lss-spa-production",
+  "main": "artifacts/cloudflare-api/src/worker.mjs",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "build": { "command": "pnpm -w run build:production" },
+  "assets": {
+    "directory": "./artifacts/lss-spa/dist/public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/admin-stats", "/admin-stats/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lss-spa-production",
+      "migrations_dir": "artifacts/cloudflare-api/migrations",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "CLAIM_LIMITER",
+      "namespace_id": "731101",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    {
+      "name": "EVENT_LIMITER",
+      "namespace_id": "731102",
+      "simple": { "limit": 60, "period": 60 },
+    },
+  ],
+  "vars": {
+    "PUBLIC_WRITES_ENABLED": "false",
+    "EMAIL_ENABLED": "false",
+    "EMAIL_DAILY_LIMIT": "100",
+    "GIVEAWAY_ENABLED": "false",
+    "ENABLED_COUPONS": "REFER20",
+  },
+}
