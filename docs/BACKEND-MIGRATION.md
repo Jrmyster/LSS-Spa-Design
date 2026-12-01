@@ -1,16 +1,16 @@
 # LSS Spa backend migration
 
-Status: implementation on `feat/cloudflare-backend`, stacked on `feat/free-content-editor`. The isolated Cloudflare backend preview was deployed and remotely verified on December 1, 2026. This is not a completed production migration. No live customer records or email credentials have been transferred. Admin sign-in and actual email delivery remain unverified. The existing Replit custom domain and the working Pages CMS preview remain separate.
+Status: implementation on `feat/cloudflare-backend`, stacked on `feat/free-content-editor`. The isolated Cloudflare backend preview was deployed and remotely verified on December 1, 2026. This is not a completed production migration. No live customer records have been transferred. Jared successfully signed into the private preview dashboard through Cloudflare Access on December 1 at 10:41 a.m. Central. Actual website-email delivery remains unverified. The existing Replit custom domain and the working Pages CMS preview remain separate.
 
 ## What is replaced
 
-| Existing Replit behavior | Cloudflare replacement |
-| --- | --- |
-| Local JSON coupon claims and giveaway entries | D1 tables with normalized-email uniqueness |
-| Local JSON visit and booking-click totals | Atomic D1 counters; these are not Google Analytics |
-| Fire-and-forget Gmail email | D1 outbox, leased sends, retry limit and daily attempt budget |
+| Existing Replit behavior                                   | Cloudflare replacement                                            |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Local JSON coupon claims and giveaway entries              | D1 tables with normalized-email uniqueness                        |
+| Local JSON visit and booking-click totals                  | Atomic D1 counters; these are not Google Analytics                |
+| Fire-and-forget Gmail email                                | D1 outbox, leased sends, retry limit and daily attempt budget     |
 | Browser-only admin password and unprotected data endpoints | Cloudflare Access sign-in plus server verification of signed JWTs |
-| Express static/API process | Worker API and existing Vite static assets |
+| Express static/API process                                 | Worker API and existing Vite static assets                        |
 
 The existing customer-facing API paths are retained. Only `REFER20` is enabled for new claims; historical `MARCH20` and `SPRING20` records remain readable privately. The inactive giveaway stays closed. The website's original services, prices, artwork, contact links and booking destination are preserved.
 
@@ -67,14 +67,14 @@ Workers Builds stores its CI command in the dashboard/API, separately from Wrang
 
 The backend should be connected as a **separate Worker** with these settings:
 
-| Setting | Backend preview value |
-| --- | --- |
-| Worker name | `lss-spa-backend-preview` |
-| Repository | `Jrmyster/LSS-Spa-Design` |
-| Production branch in this test Worker | `feat/cloudflare-backend` |
-| Root directory | `/` |
-| Build command | Leave blank; the deploy command builds the backend preview |
-| Deploy command | `pnpm run deploy:backend-preview` |
+| Setting                               | Backend preview value                                      |
+| ------------------------------------- | ---------------------------------------------------------- |
+| Worker name                           | `lss-spa-backend-preview`                                  |
+| Repository                            | `Jrmyster/LSS-Spa-Design`                                  |
+| Production branch in this test Worker | `feat/cloudflare-backend`                                  |
+| Root directory                        | `/`                                                        |
+| Build command                         | Leave blank; the deploy command builds the backend preview |
+| Deploy command                        | `pnpm run deploy:backend-preview`                          |
 
 The repository's deploy command uses its pinned Wrangler version and explicitly selects `wrangler.backend.jsonc`. That configuration runs `pnpm -w run build:backend-preview` before deployment, so it finds the workspace-root script even when Wrangler starts in the API package and cannot accidentally reuse a production or editor-only website build. Leaving the CI build command blank avoids building twice. A standalone CI build can instead use `pnpm run build:backend-preview`; the default root build is compatible but does extra work and produces production assets that the deploy hook must replace. Local/CI validation uses `pnpm run deploy:backend-preview --dry-run` and never changes a remote Worker.
 

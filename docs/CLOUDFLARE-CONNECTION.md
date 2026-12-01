@@ -1,6 +1,6 @@
 # Connect the LSS Spa backend preview
 
-The GitHub connection succeeded on December 1, 2026 at 8:58 a.m. Central: [verified deployment job](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46578562248/job/142734944065). The separate [backend preview](https://lss-spa-backend-preview.jaredrobertw.workers.dev/) passed remote health, private-route, disabled-submission and empty-database checks. The existing live Replit site and Kim's working Pages CMS preview remain separate. Admin sign-in, email delivery, authoritative data migration and the live-domain switch are still pending.
+The GitHub connection succeeded on December 1, 2026 at 8:58 a.m. Central: [verified deployment job](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46578562248/job/142734944065). The separate [backend preview](https://lss-spa-backend-preview.jaredrobertw.workers.dev/) passed remote health, private-route, disabled-submission and empty-database checks. The existing live Replit site and Kim's working Pages CMS preview remain separate. Jared’s private admin sign-in was verified on December 1 at 10:41 a.m. Central. Email delivery, authoritative data migration and the live-domain switch are still pending.
 
 ## One-time owner step
 
@@ -32,7 +32,7 @@ It verifies database health, blocked private routes, disabled submissions, no pr
 
 This bootstrap does not change `lss-spa-design`, the live custom domain, DNS, Analytics settings, paid plans, account membership, or Replit. It does not grant ChatGPT a Cloudflare administrator account. It enables the repository's narrowly targeted deployment workflow to act with your token.
 
-The empty preview can be viewed publicly at its Workers subdomain. Access must be configured before real records or enabled submissions are introduced. The initial token did not include Access configuration permission. Email credentials, a delivery test, authoritative Replit data reconciliation, and final live-domain approval remain necessary before Kim's saves can change the live site.
+The entire backend preview is now protected by Cloudflare Access. The owner completed Zero Trust Free onboarding and supplied the additional scoped Access permissions. The initial public bootstrap is no longer the current access state. Email credentials, a delivery test, authoritative Replit data reconciliation, and final live-domain approval remain necessary before Kim's saves can change the live site.
 
 ## Next authorized phase: sign-in, email and migration checks
 
@@ -58,22 +58,29 @@ For email, identify the existing Replit `EMAIL_USER` address first. Transfer `EM
 
 Jared confirmed on December 1 that the existing sender is **jaredrobertw@gmail.com** and that he updated the token's Access permissions. The setup job checks whether Access itself is enabled, rather than assuming every HTTP 403 is a token-scope problem. It recognizes the provider's `access.api.error.not_enabled` machine reason without printing the error body or any credential.
 
-The setup script first verifies the managed preview marker, its exact D1 binding, all six empty aggregate counts and the disabled write/email/giveaway switches. It can create only the intended two-person Access application and an email PIN provider. It stops rather than broadening another application's accepted login methods, overwriting a different policy, enabling an account product or changing production. It verifies unauthenticated redirects to the exact organization login domain before saving the issuer and audience. A real human login still needs to be tested.
+The setup script first verifies the managed preview marker, its exact D1 binding, all six empty aggregate counts and the disabled write/email/giveaway switches. It can create only the intended two-person Access application and an email PIN provider. It stops rather than broadening another application's accepted login methods, overwriting a different policy, enabling an account product or changing production. It verifies unauthenticated redirects to the exact organization login domain before saving the issuer and audience. The deployed application and policy now pass these checks. Jared completed the email-code sign-in, and the browser displayed the private dashboard with successful data loads. Kim’s own sign-in remains untested.
 
-The sender address is saved as the preview's encrypted `EMAIL_USER` binding independently of the Access check. To transfer the existing Gmail app password without exposing it to the chat:
+The sender address is saved as the preview's encrypted `EMAIL_USER` binding independently of the Access check. The setup validates Cloudflare’s public destinations by their documented `uri` field and rejects public path overrides or additional domains. To transfer the existing Gmail app password without exposing it to the chat:
 
 1. Open [the repository's new Actions secret form](https://github.com/Jrmyster/LSS-Spa-Design/settings/secrets/actions/new).
 2. Set the secret name to **LSS_EMAIL_PASS**.
 3. Paste the existing Replit `EMAIL_PASS` value directly into the secret field. Use the Gmail app password, not the Google account's normal password. Do not place it in a screenshot or message.
-4. Save. Re-run only the latest **Configure private preview sign-in and sender** job.
+4. Save. The setup operator can run the latest **Configure private preview sign-in and sender** job. If a retry still reports the previous secret format, use a new push-triggered workflow run before asking the owner to replace it again. Repository secrets are read when a workflow run is queued.
 
 The job receives the app password only in the setup step and writes it directly to Cloudflare's encrypted `EMAIL_PASS` binding. It never logs the value, saves it to a file or enables sending. If the secret is absent, the job preserves any existing Cloudflare password and reports whether one is configured. There is no need to add another secret for the confirmed sender address. The setup job does not send the real test emails; receipt must still be verified after configuration and admin sign-in.
 
-If Cloudflare reports that Access is not enabled, complete the existing account's **Zero Trust Free** onboarding first. The job deliberately cannot create subscriptions, accept plan terms, change account-wide protection or select a paid plan. Then re-run the setup job with the same scoped token.
+Zero Trust Free onboarding is now complete. For future accounts only: if Cloudflare reports that Access is not enabled, complete the account's **Zero Trust Free** onboarding first. The job deliberately cannot create subscriptions, accept plan terms, change account-wide protection or select a paid plan. Then re-run the setup job with the same scoped token.
 
 Read-only public checks on December 1 still returned zero live claims, zero giveaway entries, zero visits and zero booking clicks. These do not reconcile with the nonzero historical JSON snapshots in the repository. The active Replit runtime's working directory and data files must be established before selecting the import source. An unsigned Replit browser session showed an app-access/sign-in page, not the running deployment's files.
 
 Public DNS checks found the apex A record `34.111.179.208`, TTL 300, and authoritative nameservers `ns1cny.name.com`, `ns2ckr.name.com`, `ns3jkl.name.com`, `ns4hny.name.com`. `www.lssspawellness.com` returned NXDOMAIN. Preserve the current configuration and obtain a complete DNS inventory before any nameserver change; public queries for a few names are not a full zone export. A free-plan Workers custom-domain cutover must account for the zone's current external DNS hosting. No domain changes have been made.
+
+### Verification on December 1, 2026
+
+- [Setup run on commit 512cda1](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46692438920) passed all 38 backend tests, content/type checks, builds and workerd checks. Access configuration and the unauthorized-visitor login gate passed.
+- The browser verified a successful human sign-in to `/admin-stats` using Jared’s account at 10:41 a.m. Central. This is separate from the automated report’s `humanSignInVerified: false`, which intentionally does not claim browser evidence.
+- The password-format check rejected the earlier saved secret without exposing or copying its value. GitHub shows `LSS_EMAIL_PASS` updated at 10:42:03 a.m. Central; a fresh run will check that update. No SMTP or inbox-delivery claim has been made.
+- Writes, email and giveaways remain disabled. All six database aggregate counts remain zero; there has been no live import or domain switch.
 
 ## References
 
