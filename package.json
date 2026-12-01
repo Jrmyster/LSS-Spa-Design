@@ -5,11 +5,19 @@
   "license": "MIT",
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
-    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "build": "pnpm run typecheck && pnpm --filter @workspace/api-server --filter @workspace/lss-spa run build",
+    "build:workspace": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
     "build:editor-preview": "pnpm --filter @workspace/lss-spa run build:editor-preview",
-    "check:content": "node scripts/validate-site-content.mjs"
+    "check:content": "node scripts/validate-site-content.mjs",
+    "test:backend": "pnpm --filter @workspace/cloudflare-api test",
+    "check:backend": "pnpm --filter @workspace/cloudflare-api check:bundle",
+    "build:backend-preview": "pnpm --filter @workspace/lss-spa run build:backend-preview",
+    "test:backend-runtime": "pnpm --filter @workspace/cloudflare-api exec node test/runtime-smoke.mjs",
+    "deploy:backend-preview": "pnpm --filter @workspace/cloudflare-api exec wrangler deploy --config ../../wrangler.backend.jsonc",
+    "build:production": "pnpm --filter @workspace/lss-spa run build:production",
+    "check:production": "pnpm --filter @workspace/cloudflare-api exec wrangler deploy --dry-run --config ../../wrangler.production.jsonc && pnpm --filter @workspace/cloudflare-api exec node test/production-smoke.mjs"
   },
   "private": true,
   "devDependencies": {

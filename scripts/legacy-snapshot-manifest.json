@@ -1,0 +1,11 @@
+{
+  "description": "Historical snapshots preserved before migration; not asserted to be the current Replit filesystem.",
+  "sha256": {
+    "artifacts/api-server/data/coupon-claims.json": "af05d99ca850534f3128982db94e90379a5c35d02ee0eb8e886758f8d023f7a6",
+    "artifacts/api-server/data/giveaway.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "artifacts/api-server/data/analytics.json": "98b3dfebf6d7251f4cc66041a9dbb82056c6279a74faba0162a943395d240862",
+    "artifacts/api-server/artifacts/api-server/data/coupon-claims.json": "f3eb3ff3fa5e721663f7836eb52066d42a664e5350f587f952cc27c936e0b6e8",
+    "artifacts/api-server/artifacts/api-server/data/giveaway.json": "a53b5031fdfc3ca54065503b3b2e3c54423798b49aa3d7010393b7e3bd4a9baf",
+    "artifacts/api-server/artifacts/api-server/data/analytics.json": "e92748088d69a496ff6696133f3c6fc0e6891f18c5cce7402b9864bee66808d8"
+  }
+}
