@@ -28,7 +28,7 @@ if (!basePath) {
 }
 
 export default defineConfig(async ({ mode }) => ({
-  base: process.env.GITHUB_ACTIONS
+  base: process.env.GITHUB_ACTIONS && mode !== "editor-preview"
     ? "/LSS-Spa-Design/"
     : basePath,
   plugins: [
