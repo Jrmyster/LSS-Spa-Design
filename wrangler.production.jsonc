@@ -1,6 +1,7 @@
 {
   // Prepared production target, not yet deployed or attached to the live domain.
-  // Configure a separate database and Access application before activation.
+  // Historical data is verified in the separate database below.
+  // Configure production Access and email before activation; preserve the data.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lss-spa-production",
   "main": "artifacts/cloudflare-api/src/worker.mjs",
@@ -18,6 +19,7 @@
     {
       "binding": "DB",
       "database_name": "lss-spa-production",
+      "database_id": "005ee16e-141d-462d-b7ff-20180c5c8ba4",
       "migrations_dir": "artifacts/cloudflare-api/migrations",
     },
   ],
