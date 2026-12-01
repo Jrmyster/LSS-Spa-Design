@@ -60,11 +60,12 @@ export function Footer() {
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <h4 className="text-white font-semibold text-base mb-4 uppercase tracking-wider">Quick Links</h4>
             <ul className="space-y-2 text-sm text-white/60">
-              <li><a href="#home" className="hover:text-primary transition-colors">Home</a></li>
-              <li><a href="#services" className="hover:text-primary transition-colors">Services</a></li>
-              <li><a href="#about" className="hover:text-primary transition-colors">About Kim</a></li>
-              <li><a href="#gallery" className="hover:text-primary transition-colors">Gallery</a></li>
-              <li><a href="#contact" className="hover:text-primary transition-colors">Contact</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}#home`} className="hover:text-primary transition-colors">Home</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}#promotions`} className="hover:text-primary transition-colors">Promotions</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}#services`} className="hover:text-primary transition-colors">Services</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}#about`} className="hover:text-primary transition-colors">About Kim</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}#transformation-gallery`} className="hover:text-primary transition-colors">Gallery</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}#contact`} className="hover:text-primary transition-colors">Contact</a></li>
               <li>
                 <a
                   href="https://lss-spa-wellness-llc.square.site/"

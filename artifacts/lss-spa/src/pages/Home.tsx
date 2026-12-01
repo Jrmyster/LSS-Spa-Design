@@ -1,6 +1,7 @@
 import { TopBanner } from "@/components/TopBanner";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/sections/Hero";
+import { Promotions } from "@/components/sections/Promotions";
 import { Services } from "@/components/sections/Services";
 import { StudioGallery } from "@/components/sections/StudioGallery";
 import { SignatureSpotlight } from "@/components/sections/SignatureSpotlight";
@@ -13,12 +14,9 @@ import { FAQ } from "@/components/sections/FAQ";
 import { CryoskinShowcase } from "@/components/sections/CryoskinShowcase";
 import { SocialCommunity } from "@/components/sections/SocialCommunity";
 import { CommunityEvents } from "@/components/sections/CommunityEvents";
-import { SummerSpecial } from "@/components/sections/SummerSpecial";
 import { Contact } from "@/components/sections/Contact";
 import { FirstVisit } from "@/components/sections/FirstVisit";
 import { Footer } from "@/components/Footer";
-import { FloatingBookButton } from "@/components/FloatingBookButton";
-import { EmailPopup } from "@/components/EmailPopup";
 
 export default function Home() {
   return (
@@ -28,7 +26,7 @@ export default function Home() {
       
       <main>
         <Hero />
-        <SummerSpecial />
+        <Promotions />
         <Services />
         <StudioGallery />
         <CryoSkinScience />
@@ -46,8 +44,6 @@ export default function Home() {
       </main>
 
       <Footer />
-      <FloatingBookButton />
-      <EmailPopup />
     </div>
   );
 }

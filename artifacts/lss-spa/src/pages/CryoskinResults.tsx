@@ -6,7 +6,6 @@ import { CryoFacialSpotlight } from "@/components/sections/CryoFacialSpotlight";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { TopBanner } from "@/components/TopBanner";
-import { FloatingBookButton } from "@/components/FloatingBookButton";
 
 export default function CryoskinResults() {
   return (
@@ -80,7 +79,6 @@ export default function CryoskinResults() {
       </main>
 
       <Footer />
-      <FloatingBookButton />
     </div>
   );
 }
