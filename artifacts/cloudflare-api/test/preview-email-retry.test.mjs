@@ -10,8 +10,8 @@ function fixture() {
   db.sqlite
     .exec(`INSERT INTO coupon_claims VALUES ('test-claim', 'Migration Test - no customer action', 'jaredrobertw@gmail.com', 'REFER20', '2026-12-01T17:12:00.000Z');
     INSERT INTO email_outbox (id, claim_id, kind, status, attempts, next_attempt_at, created_at, last_error)
-    VALUES ('test-welcome', 'test-claim', 'welcome', 'pending', 1, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'ESOCKET'),
-    ('test-lead', 'test-claim', 'lead', 'pending', 1, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'ESOCKET');
+    VALUES ('test-welcome', 'test-claim', 'welcome', 'pending', 1, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'delivery_failed'),
+    ('test-lead', 'test-claim', 'lead', 'pending', 1, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'delivery_failed');
     INSERT INTO mail_daily_limit VALUES ('2026-12-01', 2);`);
   const env = {
     ...environment(db),

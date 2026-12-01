@@ -6,7 +6,9 @@ const NAME = "Migration Test - no customer action";
 const EMAIL = "jaredrobertw@gmail.com";
 const FROM = "hello@updates.lssspawellness.com";
 
-// One deliberate retry of the two existing, failed SMTP test jobs. This does
+// One deliberate retry of the two existing, failed SMTP test jobs.
+// The original deployed SMTP code saved failures as delivery_failed. Later
+// diagnostics identified the network denial; they did not rewrite old rows. This does
 // not activate customer submissions, change persistent switches, create rows,
 // reset attempt counters or replay imported/customer records.
 export async function retryPreviewEmail(
@@ -59,7 +61,7 @@ export async function retryPreviewEmail(
         !j.created_at.startsWith(DAY) ||
         j.status !== "pending" ||
         j.attempts !== 1 ||
-        j.last_error !== "ESOCKET" ||
+        j.last_error !== "delivery_failed" ||
         j.lock_token !== null ||
         j.locked_until !== null ||
         j.sent_at !== null ||
