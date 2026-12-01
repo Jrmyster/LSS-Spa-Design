@@ -129,6 +129,15 @@ export async function inspectReadiness(api) {
           bindings.get("EMAIL_USER")?.type === "secret_text",
         emailPasswordSecretPresent:
           bindings.get("EMAIL_PASS")?.type === "secret_text",
+        emailProvider:
+          bindings.get("EMAIL_PROVIDER")?.text === "resend"
+            ? "resend"
+            : "gmail",
+        resendKeySecretPresent:
+          bindings.get("RESEND_API_KEY")?.type === "secret_text",
+        resendSenderConfigured:
+          bindings.get("EMAIL_FROM")?.text ===
+          "hello@updates.lssspawellness.com",
         accessIssuerPresent: bindings.has("ACCESS_TEAM_DOMAIN"),
         accessAudiencePresent: bindings.has("ACCESS_AUD"),
       };

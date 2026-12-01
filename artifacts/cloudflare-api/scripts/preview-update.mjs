@@ -8,19 +8,28 @@ import { COUNTS_SQL } from "./migration-readiness.mjs";
 import { validateDisabledPreview, verifyLoginGate } from "./preview-setup.mjs";
 import {
   emailCheckClient,
-  validateBindings,
   database,
   query,
   accessGate,
   SETTINGS,
 } from "./preview-email-check.mjs";
+import {
+  validateSenderBindings,
+  RESEND_FROM,
+} from "./preview-resend-setup.mjs";
 
-export function updateConfig(config, id) {
+export function updateConfig(config, id, provider = "gmail") {
+  assert.ok(["gmail", "resend"].includes(provider), "Incomplete sender setup.");
   const result = previewConfig(config, id);
   result.vars.EMAIL_DAILY_LIMIT = "2";
   result.secrets = {
     required: ["ACCESS_TEAM_DOMAIN", "ACCESS_AUD", "EMAIL_USER", "EMAIL_PASS"],
   };
+  if (provider === "resend") {
+    result.vars.EMAIL_PROVIDER = "resend";
+    result.vars.EMAIL_FROM = RESEND_FROM;
+    result.secrets.required.push("RESEND_API_KEY");
+  }
   return result;
 }
 
@@ -31,17 +40,17 @@ export async function updatePreview(
   verify = verifyLoginGate,
 ) {
   const before = await api(SETTINGS);
-  validateBindings(before);
+  const provider = validateSenderBindings(before);
   validateDisabledPreview(before);
   const id = await database(api, before);
   const baseline = await query(api, id, COUNTS_SQL);
   const issuer = await accessGate(api, verify);
-  const generated = updateConfig(config, id);
+  const generated = updateConfig(config, id, provider);
   // No schema migration, data mutation, Access write or credential rotation.
-  // Wrangler preserves existing secret bindings and requires all four names.
+  // Wrangler preserves and requires every credential for the configured sender.
   await deploy(generated);
   const after = await api(SETTINGS);
-  validateBindings(after);
+  assert.equal(validateSenderBindings(after), provider);
   validateDisabledPreview(after);
   assert.equal(await database(api, after), id);
   assert.deepEqual(

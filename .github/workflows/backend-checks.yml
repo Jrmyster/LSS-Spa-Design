@@ -107,6 +107,37 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
         run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
 
+  configure-preview-resend:
+    name: Configure Resend on the disabled private preview
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-resend-setup]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lss-spa-backend-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify sender-setup restrictions without credentials
+        run: node --test artifacts/cloudflare-api/test/preview-resend-setup.test.mjs
+      - name: Transfer the encrypted sending key without activating email
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+          LSS_RESEND_API_KEY: ${{ secrets.LSS_RESEND_API_KEY }}
+        run: node artifacts/cloudflare-api/scripts/preview-resend-setup.mjs
+      - name: Report configuration and unchanged aggregate counts
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
+
   test-preview-email:
     name: Bounded private preview email test
     needs: backend

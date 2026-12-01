@@ -10,13 +10,13 @@ The outbox sends at most two messages per invocation, retries a job at most five
 
 This implementation caps Resend attempts at 100 per UTC day, even if a larger limit is configured. Resend Free currently includes 100 emails/day and 3,000/month. One coupon claim normally produces two emails. Other apps sharing the same Resend account consume its quota too. Keep the account on Free with paid overages off; exceeding an allowance must not authorize an upgrade.
 
-Jared completed Resend sign-in on December 1, 2026. The signed-in dashboard confirmed Transactional **Free**, 0/3,000 monthly emails, 0/100 daily emails, and paid overages disabled. The unverified sending domain `updates.lssspawellness.com` was added in North Virginia (`us-east-1`). Receiving and tracking remain off. No API key or DNS record has been created, and no email has been sent through Resend.
+Jared completed Resend sign-in on December 1, 2026. The signed-in dashboard confirmed Transactional **Free**, 0/3,000 monthly emails, 0/100 daily emails, and paid overages disabled. The sending domain `updates.lssspawellness.com` is in North Virginia (`us-east-1`). Jared approved the exact three DNS additions and confirmed the domain was purchased through Replit. After a successful Replit Google sign-in, those records were saved in its domain editor. By 12:02 p.m. Central on December 1, Resend displayed **Verified** for the domain and all three records. Receiving and tracking remain off. No API key has been created, and no email has been sent through Resend.
 
 The deployed preview remains private with writes and sending disabled. The two failed SMTP test messages are preserved; do not delete them, import them into production or replay them automatically.
 
-## Sender DNS additions awaiting approval
+## Approved and verified sender DNS additions
 
-These exact values came from the signed-in [Resend domain setup page](https://resend.com/domains/add/56b39991-cbd8-4d4c-aefc-ab7099c860a5). Record names below are relative to the existing `lssspawellness.com` DNS zone. Use TTL Auto or the provider's normal default. These are public verification values, not API credentials.
+These exact values came from the signed-in [Resend domain page](https://resend.com/domains/56b39991-cbd8-4d4c-aefc-ab7099c860a5). Record names below are relative to the existing `lssspawellness.com` DNS zone. Replit used its normal TTL default. These are public verification values, not API credentials.
 
 | Type  | Name                        | Value                                                                                                                                                                                                                        |
 | ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,15 +26,23 @@ These exact values came from the signed-in [Resend domain setup page](https://re
 
 The actual Resend setup requested these two CNAMEs; do not substitute older MX/SPF examples from a different setup. Use DNS-only CNAMEs if the provider offers proxying. These additions authorize the sending subdomain; they do not move the website or change existing business inbox delivery. Do not change apex/website A records, nameservers, existing MX records, or other TXT records.
 
-Jared's approval is still required before adding these records. Earlier public checks found Name.com nameservers. A fresh DNS conflict check from the current workspace failed with `ECONNREFUSED`, and the web retrieval tool could not access the public DNS JSON endpoint. Therefore existing records at these three names are **not yet checked**. Inspect the authoritative provider's DNS editor before saving; stop if an existing record conflicts. Resend's **I've added the records** button has not been clicked.
+The signed-in Replit DNS editor initially listed only the following three records. There were no conflicting entries for the new names. All original records were preserved, each new record was verified in the saved table, and Resend's verification then completed. The zone now has these three originals plus the three sender records above. No nameserver, website destination, renewal setting or receiving configuration was changed.
+
+| Type | Name     | Existing value, preserved                            |
+| ---- | -------- | ---------------------------------------------------- |
+| A    | `@`      | `34.111.179.208`                                     |
+| TXT  | `@`      | `replit-verify=b077fc3e-bdcd-4ff2-992e-d33159d88831` |
+| TXT  | `_dmarc` | `v=DMARC1; p=reject; sp=reject; pct=100;`            |
+
+The inherited DMARC policy rejects unauthenticated subdomain email. The sender's DKIM/SPF records are verified, but inbox delivery and message authentication still need the bounded real-email test. Replit displayed renewal on March 31, 2027 at $11.50/year with auto renewal enabled; this separate domain renewal was not changed.
 
 ## Finish setup
 
 1. **Completed:** Jared signed in, and the Free plan with paid overages off was verified in the account dashboard.
-2. **Prepared:** the unverified sending subdomain is added. The proposed sender is `Kim Collins — LSS Spa & Wellness <hello@updates.lssspawellness.com>`; replies continue to Kim's current business inbox. This address is proposed, not an existing mailbox. Do not enable receiving or create an extra inbox for it.
-3. **Awaiting approval/access:** use the exact DNS review table above. Inspect the authoritative DNS editor for conflicts and obtain Jared's approval before saving. Sender verification is separate from switching the website's live domain.
-4. Verify the domain is accepted by Resend. Create a sending-only API key restricted to that domain and save it directly as GitHub Actions secret `LSS_RESEND_API_KEY`. Never paste it into chat or expose it in logs. Use a secure credential handoff for the owner to enter the value.
-5. Prepare a reviewed preview-only secret/configuration workflow preserving the exact two-person Access policy, database, disabled flags and test records. The old setup workflow intentionally requires an empty database and must not be reused or weakened. Configure encrypted `RESEND_API_KEY`, `EMAIL_PROVIDER=resend`, and the verified `EMAIL_FROM`. The existing preview update script must be extended to preserve and validate this new exact binding inventory before activation.
+2. **Verified:** the sending subdomain is ready. The sender will be `Kim Collins — LSS Spa & Wellness <hello@updates.lssspawellness.com>`; replies continue to Kim's current business inbox. This address is a sending identity, not an existing mailbox. Do not enable receiving or create an extra inbox for it.
+3. **Completed:** Jared approved the three exact DNS additions. They were saved through Replit after checking for conflicts, and Resend verified all three. Sender verification is separate from switching the website's live domain.
+4. **Owner step prepared:** the API-key form is filled with name `LSS Spa Cloudflare`, permission **Sending access**, and domain **updates.lssspawellness.com**. The owner must generate the key and save it directly as GitHub Actions secret `LSS_RESEND_API_KEY`. Never paste it into chat or expose it in logs.
+5. **Implemented, not run:** `preview-resend-setup.mjs` and its separate `[preview-resend-setup]` workflow verify the exact two-person Access policy, database identity, unchanged aggregate counts and disabled switches before securely transferring the key. They preserve the test records and every existing binding, configure encrypted `RESEND_API_KEY`, `EMAIL_PROVIDER=resend`, and the fixed verified `EMAIL_FROM`, then repeat the checks. The workflow cannot send email, change Access/DNS or target production. It handles a partially completed key transfer without enabling sending. The original empty-database bootstrap remains unchanged; ordinary preview updates now preserve the complete Resend configuration and require its encrypted key. All 56 backend tests pass locally. Trigger the setup only after the owner saves the key.
 6. The dashboard reports **A delivery test is still required** when Resend is configured. It does not use a full-access API key just to perform a status check. Run a bounded, authorized retry of the two clearly labeled test messages after reviewing their state and the remaining daily budget. Verify the customer message in Jared's Gmail and the lead notification in Kim's business inbox. Provider `accepted` or database `sent` alone does not establish receipt.
 7. Restore disabled preview switches after testing. Finish authoritative Replit data reconciliation and production preparation, then obtain final live-domain approval. Kim's CMS changes still affect the editor preview until production publishing is connected and tested.
 
