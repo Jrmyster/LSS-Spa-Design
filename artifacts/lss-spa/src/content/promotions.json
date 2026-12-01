@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "gift-certificates",
-      "enabled": false,
+      "enabled": true,
       "title": "Gift certificates",
       "image": "/images/promotions/gift-certificates.jpg",
       "alt": "Gift certificates available. Inquire at your next appointment."
