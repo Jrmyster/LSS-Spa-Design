@@ -6,9 +6,8 @@ const NAME = "Migration Test - no customer action";
 const EMAIL = "jaredrobertw@gmail.com";
 const FROM = "hello@updates.lssspawellness.com";
 
-// One deliberate retry of the two existing, failed SMTP test jobs.
-// The original deployed SMTP code saved failures as delivery_failed. Later
-// diagnostics identified the network denial; they did not rewrite old rows. This does
+// One deliberate retry after the rejected redirect mode was fixed. Each job
+// has one SMTP failure and one request rejected before contacting Resend. This does
 // not activate customer submissions, change persistent switches, create rows,
 // reset attempt counters or replay imported/customer records.
 export async function retryPreviewEmail(
@@ -41,7 +40,7 @@ export async function retryPreviewEmail(
     counts.outbox !== 2 ||
     counts.giveaway !== 0 ||
     counts.imports !== 0 ||
-    counts.daily !== 2
+    counts.daily !== 4
   )
     return { ok: false, code: "TEST_ALREADY_RUN_OR_STATE_CHANGED" };
   const { results: jobs } = await env.DB.prepare(
@@ -60,8 +59,8 @@ export async function retryPreviewEmail(
         !j.claimed_at.startsWith(DAY) ||
         !j.created_at.startsWith(DAY) ||
         j.status !== "pending" ||
-        j.attempts !== 1 ||
-        j.last_error !== "delivery_failed" ||
+        j.attempts !== 2 ||
+        j.last_error !== "ENETWORK" ||
         j.lock_token !== null ||
         j.locked_until !== null ||
         j.sent_at !== null ||
@@ -72,10 +71,10 @@ export async function retryPreviewEmail(
 
   const ids = new Set(jobs.map((j) => j.id));
   let attempts = 0;
-  // Preserve the two failed SMTP attempts. Exactly two further attempts fit
-  // under the temporary, invocation-only cap of four. The normal cap stays two.
+  // Preserve both rounds of failed attempts. Exactly two further attempts fit
+  // under the temporary, invocation-only cap of six. The normal cap stays two.
   await flushOutbox(
-    { ...env, EMAIL_ENABLED: "true", EMAIL_DAILY_LIMIT: "4" },
+    { ...env, EMAIL_ENABLED: "true", EMAIL_DAILY_LIMIT: "6" },
     {
       now,
       limit: 2,

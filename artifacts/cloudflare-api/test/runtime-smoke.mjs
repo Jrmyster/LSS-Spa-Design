@@ -19,12 +19,28 @@ const server = createTestHarness({
       },
       secrets: { EMAIL_USER: "", EMAIL_PASS: "" },
     },
+    {
+      config: {
+        name: "resend-runtime-test",
+        main: "./artifacts/cloudflare-api/test/resend-runtime-worker.mjs",
+        compatibility_date: "2026-11-27",
+        compatibility_flags: ["nodejs_compat"],
+      },
+    },
   ],
 });
 
 try {
   await server.listen();
   const worker = server.getWorker();
+  const emailRuntime = await server.getWorker("resend-runtime-test").fetch("/");
+  assert.deepEqual(await emailRuntime.json(), {
+    rejectedOldMode: true,
+    requestMode: "manual",
+    accepted: true,
+    rejectedRedirects: [301, 302, 303, 307, 308],
+    requests: 6,
+  });
   await worker.applyD1Migrations("DB");
   const { DB } = await worker.getEnv();
   const fetch = (path, body) =>

@@ -58,7 +58,9 @@ export async function sendResend(job, mail, env, fetcher = fetch) {
         "Idempotency-Key": `lss-spa/${job.id}`,
       },
       body: JSON.stringify(payload),
-      redirect: "error",
+      // Older Workers compatibility dates reject redirect:"error" before
+      // sending. Manual never follows a redirect; every 3xx is rejected below.
+      redirect: "manual",
       signal: AbortSignal.timeout(10000),
     });
   } catch (error) {

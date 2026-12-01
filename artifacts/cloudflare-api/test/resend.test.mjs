@@ -93,7 +93,7 @@ test("HTTPS delivery preserves content and recipients, restricts destination, an
   const first = calls[0];
   assert.equal(first.url, "https://api.resend.com/emails");
   assert.equal(first.options.method, "POST");
-  assert.equal(first.options.redirect, "error");
+  assert.equal(first.options.redirect, "manual");
   assert.ok(first.options.signal instanceof AbortSignal);
   assert.equal(
     first.options.headers.Authorization,

@@ -10,9 +10,9 @@ function fixture() {
   db.sqlite
     .exec(`INSERT INTO coupon_claims VALUES ('test-claim', 'Migration Test - no customer action', 'jaredrobertw@gmail.com', 'REFER20', '2026-12-01T17:12:00.000Z');
     INSERT INTO email_outbox (id, claim_id, kind, status, attempts, next_attempt_at, created_at, last_error)
-    VALUES ('test-welcome', 'test-claim', 'welcome', 'pending', 1, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'delivery_failed'),
-    ('test-lead', 'test-claim', 'lead', 'pending', 1, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'delivery_failed');
-    INSERT INTO mail_daily_limit VALUES ('2026-12-01', 2);`);
+    VALUES ('test-welcome', 'test-claim', 'welcome', 'pending', 2, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'ENETWORK'),
+    ('test-lead', 'test-claim', 'lead', 'pending', 2, '2026-12-01T17:15:00.000Z', '2026-12-01T17:12:00.000Z', 'ENETWORK');
+    INSERT INTO mail_daily_limit VALUES ('2026-12-01', 4);`);
   const env = {
     ...environment(db),
     PUBLIC_WRITES_ENABLED: "false",
@@ -49,7 +49,7 @@ test("bounded retry sends only the two existing test jobs and keeps switches dis
   );
   assert.equal(
     f.db.sqlite.prepare("SELECT attempts FROM mail_daily_limit").get().attempts,
-    4,
+    6,
   );
   assert.equal(f.env.EMAIL_ENABLED, "false");
   assert.equal(f.env.PUBLIC_WRITES_ENABLED, "false");
@@ -79,7 +79,7 @@ test("a failed Resend attempt is preserved and cannot be automatically retried",
     f.db.sqlite
       .prepare("SELECT attempts, status FROM email_outbox")
       .all()
-      .every((j) => j.attempts === 2 && j.status === "pending"),
+      .every((j) => j.attempts === 3 && j.status === "pending"),
   );
   await retryPreviewEmail(f.env, { send, now });
   assert.equal(calls, 2);
@@ -92,7 +92,7 @@ test("changed recipients, data, budget, state, configuration or date blocks test
         "UPDATE coupon_claims SET email = 'other@example.invalid'",
       ),
     (f) => f.db.sqlite.exec("UPDATE coupon_claims SET name = 'Real Customer'"),
-    (f) => f.db.sqlite.exec("UPDATE email_outbox SET attempts = 2"),
+    (f) => f.db.sqlite.exec("UPDATE email_outbox SET attempts = 1"),
     (f) => f.db.sqlite.exec("UPDATE email_outbox SET last_error = 'EAUTH'"),
     (f) => f.db.sqlite.exec("UPDATE email_outbox SET status = 'sent'"),
     (f) => f.db.sqlite.exec("UPDATE mail_daily_limit SET attempts = 0"),
@@ -149,7 +149,7 @@ test("simultaneous requests and repeated clicks cannot exceed two additional sen
   assert.equal(new Set(f.sent.map((j) => j.id)).size, 2);
   assert.equal(
     f.db.sqlite.prepare("SELECT attempts FROM mail_daily_limit").get().attempts,
-    4,
+    6,
   );
 });
 
