@@ -4,7 +4,6 @@ import {
   flushOutbox,
   verifyEmailConnection,
 } from "./email.mjs";
-import { retryPreviewEmail, TEST_HOST } from "./preview-email-test.mjs";
 
 const COUPONS = new Set(["MARCH20", "REFER20", "SPRING20"]);
 const PRIVATE_PATHS = new Set([
@@ -100,7 +99,6 @@ export function createWorker({
   verify = authenticate,
   flush = flushOutbox,
   verifyEmail = verifyEmailConnection,
-  retryEmail = retryPreviewEmail,
 } = {}) {
   return {
     async fetch(request, env, ctx) {
@@ -224,12 +222,7 @@ export function createWorker({
           return failure("Method not allowed.", 405);
         if (!sameOrigin(request))
           return failure("This request must come from the website.", 403);
-        if (
-          path === "/api/admin/email-verify" ||
-          path === "/api/admin/email-test"
-        ) {
-          if (path === "/api/admin/email-test" && url.hostname !== TEST_HOST)
-            return failure("Not found.", 404);
+        if (path === "/api/admin/email-verify") {
           const ip = request.headers.get("cf-connecting-ip");
           if (!ip || !env.CLAIM_LIMITER)
             return failure("Verification protection is unavailable.", 503);
@@ -238,11 +231,7 @@ export function createWorker({
               .success
           )
             return failure("Please wait a minute before checking again.", 429);
-          return json(
-            path === "/api/admin/email-test"
-              ? await retryEmail(env)
-              : await verifyEmail(env),
-          );
+          return json(await verifyEmail(env));
         }
         if (
           ![

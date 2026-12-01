@@ -74,38 +74,6 @@ export default function AdminStats() {
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [emailResult, setEmailResult] = useState("");
-  const [testingEmail, setTestingEmail] = useState(false);
-  const [testResult, setTestResult] = useState("");
-
-  const testEmail = async () => {
-    setTestingEmail(true);
-    setTestResult("");
-    try {
-      const response = await fetch("/api/admin/email-test", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-      if (!response.ok) throw new Error("Test unavailable");
-      const data: {
-        ok: boolean;
-        accepted?: number;
-        code?: string;
-        failures?: string[];
-      } = await response.json();
-      setTestResult(
-        data.ok
-          ? "Resend accepted both test emails. Check Jared's Gmail and Kim's business inbox to confirm receipt. Submissions and automatic sending remain disabled."
-          : `Test stopped (${data.code ?? data.failures?.join(", ") ?? "UNKNOWN"}). ${data.accepted ?? 0} emails accepted. Submissions and automatic sending remain disabled.`,
-      );
-    } catch {
-      setTestResult(
-        "The test result could not be confirmed. Check the email status before trying again. Submissions and automatic sending remain disabled.",
-      );
-    } finally {
-      setTestingEmail(false);
-    }
-  };
-
   const checkEmail = async () => {
     setCheckingEmail(true);
     setEmailResult("");
@@ -315,31 +283,6 @@ export default function AdminStats() {
             </p>
           )}
         </section>
-        {import.meta.env.VITE_BACKEND_PREVIEW === "true" && (
-          <section
-            className="rounded-xl border bg-white p-4"
-            aria-label="Private migration email test"
-          >
-            <p className="text-sm mb-3">
-              Retry the two migration test emails to Jared and Kim's business
-              inbox. This one-time test creates no new customer claim.
-            </p>
-            <button
-              onClick={testEmail}
-              disabled={testingEmail || !!testResult}
-              className="rounded-lg bg-amber-100 px-4 py-2 text-sm font-semibold disabled:opacity-50"
-            >
-              {testingEmail
-                ? "Testing delivery…"
-                : "Send the two migration test emails"}
-            </button>
-            {testResult && (
-              <p role="status" className="mt-3 text-sm">
-                {testResult}
-              </p>
-            )}
-          </section>
-        )}
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             Could not load data. Please try refreshing.

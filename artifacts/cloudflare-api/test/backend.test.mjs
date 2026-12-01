@@ -128,6 +128,27 @@ test("email diagnostics reveal only fixed codes and require authenticated same-o
     { ok: true, emailSent: false },
   );
   assert.equal(checks, 1);
+  // The one-time migration send control is removed after the verified test.
+  const previewOrigin =
+    "https://lss-spa-backend-preview.jaredrobertw.workers.dev";
+  assert.equal(
+    (
+      await diagnostic.fetch(
+        new Request(`${previewOrigin}/api/admin/email-test`, {
+          method: "POST",
+          headers: {
+            ...headers,
+            origin: previewOrigin,
+            "cf-connecting-ip": "192.0.2.7",
+          },
+        }),
+        env,
+        context,
+      )
+    ).status,
+    404,
+  );
+  assert.equal(checks, 1);
   env.CLAIM_LIMITER.limit = async () => ({ success: false });
   assert.equal(
     (await diagnostic.fetch(request(path, {}, headers), env, context)).status,
