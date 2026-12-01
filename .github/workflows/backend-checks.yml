@@ -33,7 +33,7 @@ jobs:
       - run: pnpm run test:backend
       - run: pnpm run check:content
       - run: node --test scripts/site-content.test.mjs
-      - run: pnpm run typecheck:libs
-      - run: pnpm --filter @workspace/lss-spa run typecheck
+      - name: Build the spa and API without Replit variables
+        run: env -u PORT -u BASE_PATH -u REPL_ID pnpm run build
       - run: pnpm run deploy:backend-preview --dry-run
       - run: pnpm run test:backend-runtime

@@ -36,10 +36,8 @@ pnpm install --frozen-lockfile
 pnpm run test:backend
 pnpm run check:content
 node --test scripts/site-content.test.mjs
-pnpm run typecheck:libs
-pnpm --filter @workspace/lss-spa run typecheck
-pnpm run build:backend-preview
-pnpm run check:backend
+env -u PORT -u BASE_PATH -u REPL_ID pnpm run build
+pnpm run deploy:backend-preview --dry-run
 pnpm run test:backend-runtime
 ```
 
@@ -51,9 +49,11 @@ GitHub's backend checks repeat the same checks. Passing local/CI tests is not pr
 
 This requires an authenticated Cloudflare connection to Jared's account. The setup session did not have one: `wrangler whoami` reported unauthenticated, and the available cloud browser did not contain the signed-in local tabs. Do not request passwords in chat or repeatedly ask for the same Chrome extension setup.
 
-### Correct the CI command before retrying
+### Build command compatibility
 
-Cloudflare build `de33d18e-24ba-40bb-9959-28bd434985a7` failed because it ran `pnpm run build`. That recursive workspace command tried to build `artifacts/mockup-sandbox`, which requires Replit's `PORT` environment variable. Dependency installation and all TypeScript checks passed; the ignored `workerd` install-script warning was not the stopping error.
+Cloudflare builds `de33d18e-24ba-40bb-9959-28bd434985a7` and `85bd2621-1151-453b-89a3-23f614612b28` failed because they ran `pnpm run build`. The former recursive workspace command tried to build `artifacts/mockup-sandbox`, which requires Replit's `PORT` environment variable. Dependency installation and all TypeScript checks passed; the ignored `workerd` install-script warning was not the stopping error.
+
+The default `build` command now typechecks the workspace and builds only the LSS website and Express API. The optional mockup sandbox remains available through `pnpm run build:workspace` with its own environment configured. CI runs the exact default build with `PORT`, `BASE_PATH` and `REPL_ID` unset, then builds the isolated backend preview. This fixes the reported missing-PORT failure in the repository even if the CI command is still `pnpm run build`; it does not change Cloudflare's saved settings or guarantee its later deploy command is correct.
 
 Workers Builds stores its CI command in the dashboard/API, separately from Wrangler's `build.command`. For the existing `lss-spa-design` Worker, inspect Settings → Builds → Previews Base first, and replace the CI build command that still says `pnpm run build` with `pnpm run build:editor-preview`. The existing editor preview's production branch remains `feat/free-content-editor`. Verify the deploy/Preview command still selects `wrangler.preview.jsonc`; do not target `wrangler.backend.jsonc` from this differently named Worker.
 
@@ -68,9 +68,9 @@ The backend should be connected as a **separate Worker** with these settings:
 | Build command | Leave blank; the deploy command builds the backend preview |
 | Deploy command | `pnpm run deploy:backend-preview` |
 
-The repository's deploy command uses its pinned Wrangler version and explicitly selects `wrangler.backend.jsonc`. That configuration runs `pnpm -w run build:backend-preview` before deployment, so it finds the workspace-root script even when Wrangler starts in the API package and cannot accidentally reuse a production or editor-only website build. Leaving the CI build command blank avoids building twice. A standalone CI build can instead use `pnpm run build:backend-preview`, but must not use the recursive root `build` command. Local/CI validation uses `pnpm run deploy:backend-preview --dry-run` and never changes a remote Worker.
+The repository's deploy command uses its pinned Wrangler version and explicitly selects `wrangler.backend.jsonc`. That configuration runs `pnpm -w run build:backend-preview` before deployment, so it finds the workspace-root script even when Wrangler starts in the API package and cannot accidentally reuse a production or editor-only website build. Leaving the CI build command blank avoids building twice. A standalone CI build can instead use `pnpm run build:backend-preview`; the default root build is compatible but does extra work and produces production assets that the deploy hook must replace. Local/CI validation uses `pnpm run deploy:backend-preview --dry-run` and never changes a remote Worker.
 
-Official explanation: [Workers Builds sources of truth](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#sources-of-truth). A new commit or retry can only fix the reported CI command error after the dashboard setting is saved.
+Official explanation: [Workers Builds sources of truth](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#sources-of-truth). The repository fix makes the default build usable, while the explicit preview command remains the correct CI setting for the existing editor preview.
 
 1. Create the separate D1 preview database on the existing free plan, record its ID, and add that `database_id` to the `DB` binding in `wrangler.backend.jsonc`. Wrangler also supports provisioning an omitted ID on deploy, but explicit creation makes the target reviewable. Confirm the target account before doing either.
 2. Apply the schema, build the private preview and deploy the separate Worker. Keep the default switches off:
