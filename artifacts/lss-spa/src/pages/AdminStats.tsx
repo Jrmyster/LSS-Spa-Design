@@ -72,6 +72,37 @@ export default function AdminStats() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
+  const [checkingEmail, setCheckingEmail] = useState(false);
+  const [emailResult, setEmailResult] = useState("");
+
+  const checkEmail = async () => {
+    setCheckingEmail(true);
+    setEmailResult("");
+    try {
+      const response = await fetch("/api/admin/email-verify", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+      if (!response.ok) throw new Error("Check unavailable");
+      const data: {
+        ok: boolean;
+        code?: string;
+        responseCode?: number;
+        stage?: string;
+      } = await response.json();
+      setEmailResult(
+        data.ok
+          ? "Email server connection verified. No email was sent."
+          : `Email connection needs attention (${data.code ?? "UNKNOWN"}${data.responseCode ? ` ${data.responseCode}` : ""}${data.stage ? `, ${data.stage}` : ""}). No email was sent.`,
+      );
+    } catch {
+      setEmailResult(
+        "Could not verify the email connection. Refresh your sign-in and try again.",
+      );
+    } finally {
+      setCheckingEmail(false);
+    }
+  };
 
   const fetchAll = async () => {
     setLoading(true);
@@ -227,6 +258,28 @@ export default function AdminStats() {
       </div>
 
       <div className="max-w-5xl mx-auto px-6 py-10 space-y-10">
+        <section
+          className="rounded-xl border bg-white p-4"
+          aria-label="Website email connection"
+        >
+          <p className="text-sm mb-3">
+            Check the website's email connection without sending a message.
+          </p>
+          <button
+            onClick={checkEmail}
+            disabled={checkingEmail}
+            className="rounded-lg bg-amber-100 px-4 py-2 text-sm font-semibold disabled:opacity-50"
+          >
+            {checkingEmail
+              ? "Checking email connection…"
+              : "Verify email connection"}
+          </button>
+          {emailResult && (
+            <p role="status" className="mt-3 text-sm">
+              {emailResult}
+            </p>
+          )}
+        </section>
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             Could not load data. Please try refreshing.

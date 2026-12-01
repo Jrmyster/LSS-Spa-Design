@@ -51,8 +51,8 @@ export function composeEmail(job, env) {
   };
 }
 
-export async function sendEmail(job, env) {
-  const transport = nodemailer.createTransport({
+function emailTransport(env) {
+  return nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
     secure: true,
@@ -65,6 +65,70 @@ export async function sendEmail(job, env) {
     logger: false,
     debug: false,
   });
+}
+
+// Never publish SMTP response text or stacks: they can contain addresses,
+// account details or authentication material. Only fixed diagnostic codes leave.
+export function emailFailure(error) {
+  const codes = new Set([
+    "EAUTH",
+    "ENOAUTH",
+    "ETIMEDOUT",
+    "ESOCKET",
+    "EDNS",
+    "ETLS",
+    "ECONNECTION",
+    "EENVELOPE",
+    "EMESSAGE",
+    "ESTREAM",
+    "ECONFIG",
+  ]);
+  const code = codes.has(error?.code)
+    ? error.code
+    : /not implemented|not supported|unsupported/i.test(error?.message || "")
+      ? "RUNTIME_UNSUPPORTED"
+      : "DELIVERY_FAILED";
+  const responseCode = Number(error?.responseCode);
+  const stage = [
+    "CONN",
+    "EHLO",
+    "HELO",
+    "STARTTLS",
+    "AUTH PLAIN",
+    "AUTH LOGIN",
+    "MAIL FROM",
+    "RCPT TO",
+    "DATA",
+  ].includes(error?.command)
+    ? error.command
+    : undefined;
+  return {
+    code,
+    ...(Number.isInteger(responseCode) &&
+    responseCode >= 400 &&
+    responseCode <= 599
+      ? { responseCode }
+      : {}),
+    ...(stage ? { stage } : {}),
+  };
+}
+
+export async function verifyEmailConnection(env) {
+  if (!emailConfigured(env)) return { ok: false, code: "NOT_CONFIGURED" };
+  let transport;
+  try {
+    transport = emailTransport(env);
+    await transport.verify();
+    return { ok: true, emailSent: false };
+  } catch (error) {
+    return { ok: false, ...emailFailure(error), emailSent: false };
+  } finally {
+    transport?.close();
+  }
+}
+
+export async function sendEmail(job, env) {
+  const transport = emailTransport(env);
   try {
     await transport.sendMail(composeEmail(job, env));
   } finally {
@@ -142,7 +206,7 @@ export async function flushOutbox(
       )
         .bind(now().toISOString(), row.id, lock)
         .run();
-    } catch {
+    } catch (error) {
       const retryAt = new Date(
         now().getTime() + Math.min(60, 2 ** row.attempts) * 60000,
       ).toISOString();
@@ -152,7 +216,9 @@ export async function flushOutbox(
         .bind(
           row.attempts >= MAX_ATTEMPTS ? "dead" : "pending",
           retryAt,
-          "delivery_failed",
+          emailFailure(error).code === "DELIVERY_FAILED"
+            ? "delivery_failed"
+            : emailFailure(error).code,
           row.id,
           lock,
         )

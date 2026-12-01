@@ -162,7 +162,7 @@ export function emailCheckClient(token, fetcher = fetch) {
   };
 }
 
-async function database(api, settings) {
+export async function database(api, settings) {
   const databases = await api(DATABASES);
   check(
     Array.isArray(databases) && databases.length < 100,
@@ -179,7 +179,7 @@ async function database(api, settings) {
   return matches[0].uuid;
 }
 
-async function query(api, id, sql) {
+export async function query(api, id, sql) {
   const result = await api(`/d1/database/${id}/query`, {
     method: "POST",
     body: { sql },
@@ -198,7 +198,7 @@ async function query(api, id, sql) {
   return counts;
 }
 
-async function accessGate(api, verify) {
+export async function accessGate(api, verify) {
   const org = await api("/access/organizations");
   const apps = await api(APPS);
   const providers = await api(PROVIDERS);

@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { updateConfig, updatePreview } from "../scripts/preview-update.mjs";
 import { ACCOUNT, TARGET } from "../scripts/preview-connection.mjs";
 import { COUNTS_SQL } from "../scripts/migration-readiness.mjs";
 import { desiredApplication, HOST } from "../scripts/preview-setup.mjs";
@@ -214,4 +216,51 @@ test("cleanup is idempotent and an unknown binding inventory prevents activation
   const count = f.calls.length;
   await assert.rejects(runEmailCheck(f.api, f.options), /inventory/);
   assert.ok(!f.calls.slice(count).some((c) => c.method === "PATCH"));
+});
+
+test("an update preserves data and credentials and refuses active or unrelated targets", async () => {
+  const config = JSON.parse(
+    await readFile(
+      new URL("../../../wrangler.backend.jsonc", import.meta.url),
+      "utf8",
+    ),
+  );
+  const generated = updateConfig(config, DB);
+  assert.equal(generated.name, TARGET);
+  assert.equal(generated.vars.EMAIL_ENABLED, "false");
+  assert.equal(generated.vars.PUBLIC_WRITES_ENABLED, "false");
+  assert.equal(generated.vars.EMAIL_DAILY_LIMIT, "2");
+  assert.equal(generated.preview_urls, false);
+  assert.equal(generated.build, undefined);
+  assert.equal(generated.routes, undefined);
+  assert.equal(generated.secrets.required.length, 4);
+  for (const patch of [
+    { name: "production" },
+    { routes: [{ pattern: "lssspawellness.com" }] },
+  ])
+    assert.throws(() => updateConfig({ ...config, ...patch }, DB));
+  const f = fixture({ existing: true });
+  let deployments = 0;
+  const result = await updatePreview(
+    f.api,
+    config,
+    async () => {
+      deployments++;
+    },
+    f.options.verify,
+  );
+  assert.equal(result.dataUnchanged, true);
+  assert.equal(deployments, 1);
+  f.bindings.find((b) => b.name === "EMAIL_ENABLED").text = "true";
+  await assert.rejects(
+    updatePreview(
+      f.api,
+      config,
+      async () => {
+        deployments++;
+      },
+      f.options.verify,
+    ),
+  );
+  assert.equal(deployments, 1);
 });

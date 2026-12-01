@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPair, exportJWK, SignJWT, createLocalJWKSet } from "jose";
 import { createWorker } from "../src/worker.mjs";
 import { authenticate } from "../src/auth.mjs";
-import { flushOutbox, composeEmail } from "../src/email.mjs";
+import { flushOutbox, composeEmail, emailFailure } from "../src/email.mjs";
 import { buildLegacyImport } from "../src/import-legacy.mjs";
 import {
   database,
@@ -42,6 +42,70 @@ const token = (overrides = {}) =>
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign(privateKey);
+
+test("email diagnostics reveal only fixed codes and require authenticated same-origin rate-limited POST", async () => {
+  assert.deepEqual(
+    emailFailure({
+      code: "EAUTH",
+      responseCode: 535,
+      command: "AUTH PLAIN",
+      message: "private-password private-address",
+      response: "private-provider-body",
+      stack: "private-stack",
+    }),
+    { code: "EAUTH", responseCode: 535, stage: "AUTH PLAIN" },
+  );
+  assert.deepEqual(
+    emailFailure({
+      code: "private-value",
+      message: "private-value",
+      command: "private-value",
+      responseCode: "private-value",
+    }),
+    { code: "DELIVERY_FAILED" },
+  );
+  const env = environment(database());
+  env.PUBLIC_WRITES_ENABLED = "false";
+  let checks = 0;
+  const diagnostic = createWorker({
+    verify: (req, env) => authenticate(req, env, keySet),
+    verifyEmail: async () => {
+      checks++;
+      return { ok: true, emailSent: false };
+    },
+  });
+  const path = "/api/admin/email-verify";
+  assert.equal(
+    (await diagnostic.fetch(request(path, {}), env, context)).status,
+    401,
+  );
+  const headers = { "cf-access-jwt-assertion": await token() };
+  assert.equal(
+    (
+      await diagnostic.fetch(
+        request(path, {}, { ...headers, origin: "https://other.example" }),
+        env,
+        context,
+      )
+    ).status,
+    403,
+  );
+  assert.equal(checks, 0);
+  assert.deepEqual(
+    await (
+      await diagnostic.fetch(request(path, {}, headers), env, context)
+    ).json(),
+    { ok: true, emailSent: false },
+  );
+  assert.equal(checks, 1);
+  env.CLAIM_LIMITER.limit = async () => ({ success: false });
+  assert.equal(
+    (await diagnostic.fetch(request(path, {}, headers), env, context)).status,
+    429,
+  );
+  assert.equal(checks, 1);
+  assert.equal(count(env.DB, "email_outbox"), 0);
+});
 
 test("admin endpoints and admin page reject unauthenticated and forged identity headers", async () => {
   const db = database();

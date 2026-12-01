@@ -1,5 +1,9 @@
 import { authenticate, accessConfiguration } from "./auth.mjs";
-import { emailConfigured, flushOutbox } from "./email.mjs";
+import {
+  emailConfigured,
+  flushOutbox,
+  verifyEmailConnection,
+} from "./email.mjs";
 
 const COUPONS = new Set(["MARCH20", "REFER20", "SPRING20"]);
 const PRIVATE_PATHS = new Set([
@@ -94,6 +98,7 @@ function pagination(url) {
 export function createWorker({
   verify = authenticate,
   flush = flushOutbox,
+  verifyEmail = verifyEmailConnection,
 } = {}) {
   return {
     async fetch(request, env, ctx) {
@@ -217,6 +222,17 @@ export function createWorker({
           return failure("Method not allowed.", 405);
         if (!sameOrigin(request))
           return failure("This request must come from the website.", 403);
+        if (path === "/api/admin/email-verify") {
+          const ip = request.headers.get("cf-connecting-ip");
+          if (!ip || !env.CLAIM_LIMITER)
+            return failure("Verification protection is unavailable.", 503);
+          if (
+            !(await env.CLAIM_LIMITER.limit({ key: `email-verify:${ip}` }))
+              .success
+          )
+            return failure("Please wait a minute before checking again.", 429);
+          return json(await verifyEmail(env));
+        }
         if (
           ![
             "/api/coupons/claim",

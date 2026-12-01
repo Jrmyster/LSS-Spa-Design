@@ -22,7 +22,7 @@ The account ID is already fixed in the workflow; a second secret is not needed. 
 
 ## What the authorized connection does
 
-The initial bootstrap described below has completed. The workflow has now advanced to **Configure private preview sign-in and sender**, which configures the existing, empty, disabled preview. It no longer republishes the bootstrap on each push. The original bootstrap script remains available as a record of that stage and refuses to overwrite a preview once Access or email secrets are present. Later application-code deployment must preserve and verify the configured Access bindings and secrets.
+The initial bootstrap described below has completed. The workflow has advanced beyond **Configure private preview sign-in and sender**. Setup now requires an explicit `[preview-setup]` owner-branch commit marker; ordinary pushes perform read-only checks. It no longer republishes the bootstrap on each push. The original bootstrap script remains available as a record of that stage and refuses to overwrite a preview once Access or email secrets are present. Later application-code deployment must preserve and verify the configured Access bindings and secrets.
 
 After all backend/content/runtime/production dry-run checks pass, a push on `feat/cloudflare-backend` can run the connection job. Pull-request jobs never receive this credential. Dependency installation and the frontend build happen before the deployment step receives the token.
 
@@ -32,7 +32,7 @@ It verifies database health, blocked private routes, disabled submissions, no pr
 
 This bootstrap does not change `lss-spa-design`, the live custom domain, DNS, Analytics settings, paid plans, account membership, or Replit. It does not grant ChatGPT a Cloudflare administrator account. It enables the repository's narrowly targeted deployment workflow to act with your token.
 
-The entire backend preview is now protected by Cloudflare Access. The owner completed Zero Trust Free onboarding and supplied the additional scoped Access permissions. The initial public bootstrap is no longer the current access state. Email credentials, a delivery test, authoritative Replit data reconciliation, and final live-domain approval remain necessary before Kim's saves can change the live site.
+The entire backend preview is now protected by Cloudflare Access. The owner completed Zero Trust Free onboarding and supplied the additional scoped Access permissions. The initial public bootstrap is no longer the current access state. The email credentials are now configured. A delivery test, authoritative Replit data reconciliation, and final live-domain approval remain necessary before Kim's saves can change the live site.
 
 ## Next authorized phase: sign-in, email and migration checks
 
@@ -65,7 +65,7 @@ The sender address is saved as the preview's encrypted `EMAIL_USER` binding inde
 1. Open [the repository's new Actions secret form](https://github.com/Jrmyster/LSS-Spa-Design/settings/secrets/actions/new).
 2. Set the secret name to **LSS_EMAIL_PASS**.
 3. Paste the existing Replit `EMAIL_PASS` value directly into the secret field. Use the Gmail app password, not the Google account's normal password. Do not place it in a screenshot or message.
-4. Save. The setup operator can run the latest **Configure private preview sign-in and sender** job. If a retry still reports the previous secret format, use a new push-triggered workflow run before asking the owner to replace it again. Repository secrets are read when a workflow run is queued.
+4. Save. The setup operator can run **Configure private preview sign-in and sender** with an explicit `[preview-setup]` commit while the preview is empty and disabled. If a retry still reports the previous secret format, use a new push-triggered workflow run before asking the owner to replace it again. Repository secrets are read when a workflow run is queued.
 
 The job receives the app password only in the setup step and writes it directly to Cloudflare's encrypted `EMAIL_PASS` binding. It never logs the value, saves it to a file or enables sending. If the secret is absent, the job preserves any existing Cloudflare password and reports whether one is configured. There is no need to add another secret for the confirmed sender address. The setup job does not send the real test emails; receipt must still be verified after configuration and admin sign-in.
 
@@ -79,8 +79,14 @@ Public DNS checks found the apex A record `34.111.179.208`, TTL 300, and authori
 
 - [Setup run on commit 512cda1](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46692438920) passed all 38 backend tests, content/type checks, builds and workerd checks. Access configuration and the unauthorized-visitor login gate passed.
 - The browser verified a successful human sign-in to `/admin-stats` using Jared’s account at 10:41 a.m. Central. This is separate from the automated report’s `humanSignInVerified: false`, which intentionally does not claim browser evidence.
-- The password-format check rejected the earlier saved secret without exposing or copying its value. GitHub shows `LSS_EMAIL_PASS` updated at 10:42:03 a.m. Central. A new push run on `59cae41` checked it at 10:46:51 a.m. Central and still rejected its format; the owner must replace it directly with only Google’s generated 16-character app password. Whitespace between its four groups is already accepted. No password characters or value were read or logged. No SMTP or inbox-delivery claim has been made.
-- Writes, email and giveaways remain disabled. All six database aggregate counts remain zero; there has been no live import or domain switch.
+- After Jared enabled Google 2-Step Verification and saved a newly generated app password, [the setup rerun](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46695734812/job/142827553855) succeeded at 11:06 a.m. Central. Both sender bindings are encrypted in the preview. This confirms configuration, not SMTP authentication or delivery; no password value was read or logged.
+- The [bounded email test](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46700089767/job/142831898387) saved one clearly labeled test claim on December 1 at 11:12 a.m. Central. Both SMTP attempts failed, leaving two pending outbox records. The job restored writes and sending to disabled and verified that state at 11:13 a.m. No customer history was imported and no domain switch occurred. The isolated test records must never be copied into production.
+
+### Bounded private email test
+
+A `[preview-email-check]` owner-branch commit runs a separate, tested workflow after backend checks pass. It verifies the existing two-person Access policy and actual unauthenticated login redirects, encrypted sender bindings, exact preview database, and an empty starting database. It temporarily enables the existing normal claim flow with a **two-attempt daily email cap**. A signed-in browser submits the single approved test; the job cannot bypass Access or submit claims itself.
+
+The job polls only aggregate outbox counts for up to eight minutes, and disables writes and email in `finally`. An additional always-run workflow step repeats shutdown. Other bindings, including all secrets, are inherited inside Cloudflare without retrieving their values. Failure, unexpected extra records, or timeout ends the test. Existing records prevent automatic reruns and are never deleted. SMTP acceptance and actual inbox receipt are reported separately.
 
 ## References
 
@@ -89,3 +95,7 @@ Public DNS checks found the apex A record `34.111.179.208`, TTL 300, and authori
 - [Cloudflare: Workers upload permissions](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/)
 - [Cloudflare: D1 creation permissions](https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/create/)
 - [GitHub: repository secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+
+### Private operational diagnostics
+
+The signed-in dashboard has an explicit **Verify email connection** action. It authenticates to the configured SMTP server without sending a message, requires a verified human Access JWT, same-origin POST and rate limiting, and returns only fixed diagnostic codes. It never returns SMTP response text, credentials or stack traces. A `[preview-update]` branch commit can update the disabled private Worker only after checking the exact Access policy, binding inventory and D1 identity; it requires the four existing encrypted secrets and verifies all data counts are unchanged afterward.
