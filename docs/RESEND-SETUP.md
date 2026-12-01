@@ -34,7 +34,7 @@ The signed-in Replit DNS editor initially listed only the following three record
 | TXT  | `@`      | `replit-verify=b077fc3e-bdcd-4ff2-992e-d33159d88831` |
 | TXT  | `_dmarc` | `v=DMARC1; p=reject; sp=reject; pct=100;`            |
 
-The inherited DMARC policy rejects unauthenticated subdomain email. The sender's DKIM/SPF records are verified, but inbox delivery and message authentication still need the bounded real-email test. Replit displayed renewal on March 31, 2027 at $11.50/year with auto renewal enabled; this separate domain renewal was not changed.
+The inherited DMARC policy rejects unauthenticated subdomain email. The sender's DKIM/SPF records are verified. The bounded test passed, Jared's Gmail message passed SPF/DKIM/DMARC, and Jared confirmed Kim can see her notification. Replit displayed renewal on March 31, 2027 at $11.50/year with auto renewal enabled; this separate domain renewal was not changed.
 
 ## Finish setup
 
@@ -43,7 +43,7 @@ The inherited DMARC policy rejects unauthenticated subdomain email. The sender's
 3. **Completed:** Jared approved the three exact DNS additions. They were saved through Replit after checking for conflicts, and Resend verified all three. Sender verification is separate from switching the website's live domain.
 4. **Completed:** Jared created the key using the prepared sending-only/domain-restricted form and confirmed it was saved as `LSS_RESEND_API_KEY`. GitHub displayed the secret name and a successful save; its value was never read or logged.
 5. **Completed at 12:53 p.m. Central:** `preview-resend-setup.mjs` and its separate `[preview-resend-setup]` workflow verify the exact two-person Access policy, database identity, unchanged aggregate counts and disabled switches before securely transferring the key. They preserve the test records and every existing binding, configure encrypted `RESEND_API_KEY`, `EMAIL_PROVIDER=resend`, and the fixed verified `EMAIL_FROM`, then repeat the checks. The workflow cannot send email, change Access/DNS or target production. It handles a partially completed key transfer without enabling sending. The original empty-database bootstrap remains unchanged; ordinary preview updates now preserve the complete Resend configuration and require its encrypted key. The successful setup verified provider `resend`, the encrypted key and fixed sender, unchanged counts, and disabled writes/email. The temporary bounded-retry tests passed before execution. The completed send control and endpoint were then removed; the regular backend and real Workers runtime checks remain.
-6. **Test passed at 1:11 p.m. Central:** Resend marked both messages **Delivered**. Gmail's connected inbox contains Jared's “Your LSS Spa coupon code” message, with `INBOX` and SPF, DKIM and DMARC all passing. The Reply-To is Kim's existing business address. The lead notification “New LSS Spa coupon claim: REFER20” was delivered to `lsswellness73@icloud.com`; Kim still needs to confirm that she can see it in her mailbox. Provider delivery status does not prove inbox placement or reading.
+6. **Test passed at 1:11 p.m. Central:** Resend marked both messages **Delivered**. Gmail's connected inbox contains Jared's “Your LSS Spa coupon code” message, with `INBOX` and SPF, DKIM and DMARC all passing. The Reply-To is Kim's existing business address. The lead notification “New LSS Spa coupon claim: REFER20” was delivered to `lsswellness73@icloud.com`; Jared subsequently confirmed that Kim can see the test email. Provider status and human receipt are recorded separately; both recipients' delivery checks are now complete.
 7. **Preview stays disabled:** persistent write/email switches remained false throughout, no new claim was created, and only the two existing synthetic jobs were sent. The temporary send button and route have been removed after testing. The synthetic claim and sent jobs stay in this isolated preview database.
 8. Finish authoritative Replit data reconciliation and production preparation, verify Kim's sign-in/editor path, and obtain final approval for the exact live-domain switch. Kim's CMS changes still affect the editor preview until production publishing is connected and tested.
 
@@ -68,6 +68,6 @@ The reviewed correction passed [CI and protected deployment](https://github.com/
 Delivery evidence at December 1, 2026, 1:11 p.m. Central:
 
 - Jared welcome message: Resend ID `01a23305-19e2-7aa7-9fd0-1d2dbe57ccaf`; Gmail message ID `1a233051d910d4cf`, present in INBOX with SPF/DKIM/DMARC passing.
-- Kim business lead: Resend ID `01a23305-1ba0-7a4a-ae94-bdfcd82e336e`; Resend status Delivered. Human confirmation of mailbox visibility remains pending.
+- Kim business lead: Resend ID `01a23305-1ba0-7a4a-ae94-bdfcd82e336e`; Resend status Delivered. Jared confirmed on December 1 that Kim can see the test email.
 
 These are test messages, not real customer claims. No customer records were imported, no live-domain route changed, and no paid feature was enabled.
