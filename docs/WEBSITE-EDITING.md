@@ -1,0 +1,69 @@
+# LSS Spa: free website editing
+
+The existing website is connected to five content forms in Pages CMS. Open https://app.pagescms.org/ after the account and GitHub connection are completed. No paid Pages CMS plan is needed for these forms or basic collaborator access.
+
+## Current setup
+
+- Repository: `Jrmyster/LSS-Spa-Design`.
+- Editor/test branch: `feat/free-content-editor`.
+- This branch starts from the latest version published through Replit, including the four promotions, contact buttons, mobile navigation improvements and removal of the Summer Special.
+- The live custom domain is still served by Replit. Saving to the test branch will not update that live site.
+- Cloudflare account connection and a deployed preview URL must be confirmed before calling the preview available.
+- A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
+
+## Kim's routine edits
+
+1. Sign in using the email that received the Pages CMS invitation.
+2. Open the LSS Spa project and select the editor/test branch while we are reviewing the setup.
+3. Choose a form:
+   - **Promotions:** add a picture, title and image description; turn **Show on website** off to retire an offer. Only the artwork appears on the website. The description makes the offer accessible to screen readers.
+   - **Contact details and hours:** change the public email, phone number or weekly opening times. Contact buttons, the footer and business metadata use these values. Enter times in 24-hour format, such as `14:00` for 2 pm. Check **Closed all day** for closed days.
+   - **Homepage services:** edit the existing service descriptions, prices and add-on totals.
+   - **Homepage packages:** edit the package prices, per-session text and savings shown in the package cards and linked treatment sections.
+   - **Printable menu:** edit the service and package information in the printable menu.
+4. Save. Once Cloudflare's Git connection is active, a successful build updates the preview automatically. Open the preview and check the changed section on a phone.
+5. If a build fails, the last successful deployment stays available. Correct the field identified in the build log or ask Jared to restore the previous GitHub commit.
+
+Services and package lists currently edit existing entries. Adding a new service or changing the site layout needs a code change. The booking destination and location are displayed read-only: printed QR codes and location details also need updating if those change. Text embedded in an uploaded promotion picture must be changed in the picture itself.
+
+## Existing prices needing Kim's review
+
+These discrepancies existed before this editing setup. Both versions have been preserved; no price was chosen on Kim's behalf.
+
+| Item | Homepage | Printable menu |
+| --- | --- | --- |
+| NuFACE Micro Current add-on / total | $30 / $110 | $20 / $100 |
+| Pro Pen add-on / total | $120 / $200 | $100 / $180 |
+| Cold Hammer add-on / total | $50 / $130 | $30 / $110 |
+| Chemical Peel add-on / total | $65 / $145 | $50 / $130 |
+| Cryo body series of 10 / advertised savings | $2,950 / $900 | $2,750 / $1,100 |
+
+When updating an offer, review both the homepage and printable menu, plus related totals and savings. Uploaded promotional graphics can also contain prices.
+
+## Account connection
+
+Jared signs into Pages CMS with his GitHub account and enables its GitHub app for **only `LSS-Spa-Design`**. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. First test an edit and confirm the corresponding commit and preview build, then invite Kim from **Collaborators** using her confirmed email address. Do not invite her before the editing flow has been checked.
+
+## Cloudflare preview
+
+Create a free Worker named `lss-spa-editor-preview` and connect it to this repository:
+
+- Branch: `feat/free-content-editor`.
+- Root directory: repository root.
+- Install: `pnpm install --frozen-lockfile` using pnpm 10 and Node 24.
+- Build: `pnpm run build:editor-preview`.
+- Deploy: `npx wrangler deploy --config wrangler.preview.jsonc`.
+- Build-time `BASE_PATH`: `/` (also the default).
+- Do not attach `lssspawellness.com` or change DNS during preview setup.
+
+`wrangler.preview.jsonc` serves the existing Vite build with SPA navigation. It has no database, email credentials, paid bindings or live-domain routes. Preview builds add `noindex`, exclude the existing Google tag from preview HTML, skip the internal visit counter and block coupon submissions without collecting customer details. Production builds retain the Google tag at its existing source entry point.
+
+To run checks locally:
+
+```sh
+pnpm run check:content
+pnpm --filter @workspace/lss-spa run typecheck
+pnpm run build:editor-preview
+```
+
+Do not cancel Replit until a separately approved production migration has been tested on the custom domain. The domain's renewal fee remains separate from hosting.
