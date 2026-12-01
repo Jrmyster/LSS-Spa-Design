@@ -51,6 +51,8 @@ GitHub's backend checks repeat the same checks. Passing local/CI tests is not pr
 
 This requires an authenticated Cloudflare connection to Jared's account. The setup session did not have one: `wrangler whoami` reported unauthenticated, and the available cloud browser did not contain the signed-in local tabs. Do not request passwords in chat or repeatedly ask for the same Chrome extension setup.
 
+Jared has authorized a GitHub Actions/API-token connection for the separate backend preview. Follow [CLOUDFLARE-CONNECTION.md](./CLOUDFLARE-CONNECTION.md) for the prepared workflow and one-time encrypted-secret setup. The workflow creates/reuses only an empty preview D1 database, deploys with collection/email off, and verifies the deployed result. It does not need another Cloudflare dashboard build configuration and does not activate the live site. The owner still needs to enter the scoped token into GitHub's encrypted secret before authentication can be verified.
+
 ### Build command compatibility
 
 Cloudflare builds `de33d18e-24ba-40bb-9959-28bd434985a7` and `85bd2621-1151-453b-89a3-23f614612b28` failed because they ran `pnpm run build`. The former recursive workspace command tried to build `artifacts/mockup-sandbox`, which requires Replit's `PORT` environment variable. Dependency installation and all TypeScript checks passed; the ignored `workerd` install-script warning was not the stopping error.
