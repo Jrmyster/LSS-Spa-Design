@@ -249,9 +249,14 @@ export function validateApplication(app, policies, providerId) {
   requireThat(
     !app.destinations?.length ||
       app.destinations.every(
-        (d) => d.type === "public" && d.hostname === HOST && !d.path,
+        (d) => d.type === "public" && d.uri === HOST && !d.overrides?.length,
       ),
     "Access has unexpected additional destinations.",
+  );
+  requireThat(
+    !app.self_hosted_domains?.length ||
+      app.self_hosted_domains.every((domain) => domain === HOST),
+    "Access has unexpected additional legacy domains.",
   );
 }
 
@@ -392,16 +397,15 @@ export async function configurePreview(
     method: "PUT",
     body: { name: "EMAIL_USER", text: SENDER, type: "secret_text" },
   });
+  let passwordRejected = false;
   if (emailPassword) {
     const password = emailPassword.replace(/\s/g, "");
-    requireThat(
-      /^[a-zA-Z0-9]{16}$/.test(password),
-      "LSS_EMAIL_PASS must contain the Gmail app password, entered directly into GitHub's encrypted secret.",
-    );
-    await api(SECRETS, {
-      method: "PUT",
-      body: { name: "EMAIL_PASS", text: password, type: "secret_text" },
-    });
+    if (/^[a-zA-Z0-9]{16}$/.test(password)) {
+      await api(SECRETS, {
+        method: "PUT",
+        body: { name: "EMAIL_PASS", text: password, type: "secret_text" },
+      });
+    } else passwordRejected = true;
   }
   const finalSettings = await api(SETTINGS);
   const bindings = validateDisabledPreview(finalSettings);
@@ -422,6 +426,13 @@ export async function configurePreview(
     passwordConfigured: bindings.get("EMAIL_PASS")?.type === "secret_text",
     sendingEnabled: false,
     inboxDeliveryVerified: false,
+    ...(passwordRejected
+      ? {
+          passwordRejected: true,
+          detail:
+            "The saved GitHub secret does not match the 16-character Gmail app-password format. No password value was logged or copied.",
+        }
+      : {}),
   };
   report.database = { empty: true, imported: false };
   return report;
@@ -439,7 +450,8 @@ async function main() {
       process.env.GITHUB_STEP_SUMMARY,
       `## Private preview setup\n\nThis does not switch the live domain, enable sending or import data.\n\n\`\`\`json\n${JSON.stringify(report, null, 2)}\n\`\`\`\n`,
     );
-  if (!report.admin.configured) process.exitCode = 1;
+  if (!report.admin.configured || report.email.passwordRejected)
+    process.exitCode = 1;
 }
 if (
   process.argv[1] &&

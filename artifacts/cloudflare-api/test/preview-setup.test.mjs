@@ -76,7 +76,12 @@ function fixture({
       return method === "POST" ? otp : otp ? [otp] : [];
     }
     if (path === "/access/apps" && method === "POST") {
-      app = { ...body, id: APP, aud: AUD };
+      app = {
+        ...body,
+        id: APP,
+        aud: AUD,
+        destinations: [{ type: "public", uri: HOST }],
+      };
       return app;
     }
     if (path === `/access/apps/${APP}`) return app;
@@ -277,6 +282,47 @@ test("an encrypted app password is transferred without appearing in the report",
     f.calls.find((c) => c.body?.name === "EMAIL_PASS").body.text,
     "abcdefghijklmnop",
   );
+});
+
+test("Cloudflare's public URI response is accepted but public path overrides and other domains are rejected", () => {
+  const app = {
+    ...desiredApplication(IDP),
+    id: APP,
+    aud: AUD,
+    destinations: [{ type: "public", uri: HOST }],
+  };
+  validateApplication(app, app.policies, IDP);
+  for (const patch of [
+    {
+      destinations: [
+        {
+          type: "public",
+          uri: HOST,
+          overrides: [{ behavior: "public", path_pattern: "/api/*" }],
+        },
+      ],
+    },
+    { destinations: [{ type: "public", uri: "*.workers.dev" }] },
+    { destinations: [{ type: "public", uri: `${HOST}/admin-stats` }] },
+    { self_hosted_domains: [HOST, "other.example.com"] },
+  ])
+    assert.throws(() =>
+      validateApplication({ ...app, ...patch }, app.policies, IDP),
+    );
+});
+
+test("an invalid email-secret format does not hide the independent admin result", async () => {
+  const f = fixture();
+  const password = "invalid-synthetic-password";
+  const report = await configurePreview(f.api, {
+    verify: async () => {},
+    emailPassword: password,
+  });
+  assert.equal(report.admin.configured, true);
+  assert.equal(report.email.passwordRejected, true);
+  assert.equal(report.email.passwordConfigured, false);
+  assert.ok(!JSON.stringify(report).includes(password));
+  assert.ok(!f.calls.some((c) => c.body?.name === "EMAIL_PASS"));
 });
 
 test("login verification rejects public success and redirects to an unrelated issuer", async () => {
