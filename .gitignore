@@ -60,3 +60,5 @@ private-migration/
 
 # Temporary, credential-free GitHub deployment configuration
 .wrangler.backend-ci.json
+
+.wrangler.production-ci.json

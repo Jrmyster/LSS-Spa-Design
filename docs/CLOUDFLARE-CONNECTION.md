@@ -132,3 +132,35 @@ The Pages CMS collaborator check reached its sign-in page in this browser sessio
 ### Production data baseline completed
 
 At 2:36 p.m. Central on December 1, [the migration job](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46739350069/job/142972886780) created the separate `lss-spa-production` D1 database (`005ee16e-141d-462d-b7ff-20180c5c8ba4`) and verified seven historical coupon claims, one giveaway entry, 182 historical visits and two historical booking clicks. Both original snapshots are preserved, every imported field matched the reconciled source, and email tables remain empty. The live API signup lists were empty before and after. This is the completed preservation baseline, not an active-runtime filesystem export. Final cutover still includes an old-source/delta check. No production Worker or live-domain change was made. Jared clarified that his earlier test comment referred to the email Kim received; the historical records remain potentially real.
+
+## Separate production connection (December 1, 2026)
+
+The `[production-connect]` owner-branch workflow prepares `lss-spa-production`
+with the already verified production database
+`005ee16e-141d-462d-b7ff-20180c5c8ba4`. It creates a separate whole-host Access
+application for Jared and Kim, deploys an authenticated staging entry point,
+and transfers `LSS_RESEND_API_KEY` into the encrypted `RESEND_API_KEY` binding.
+The workflow has no DNS changes, historical-row writes, cron triggers, or email
+send operation. All collection and sending flags remain disabled. Before and
+after it requires seven claims, one giveaway entry, two import-ledger entries,
+182 historical visits, two historical booking clicks, and no email jobs.
+
+The generated staging configuration is distinct from `wrangler.production.jsonc`:
+all assets run through a JWT gate and responses are private/noindex. A failure
+of the edge Access policy therefore cannot expose the site or private records.
+The temporary address is `https://lss-spa-production.jaredrobertw.workers.dev`.
+The public production configuration remains a preparation template; do not deploy
+it directly before the domain-specific admin Access and cutover steps are ready.
+
+Kim's Pages CMS collaborator status was verified Active on December 1, 2026.
+Her saves still target `feat/free-content-editor` and its preview. This connection
+does not silently change her editor branch. Production publishing requires a
+reviewed combined release branch, automatic checks/deployment for that branch,
+and an explicit editor transition after the live switch is verified.
+
+Before switching the domain: verify the current authoritative DNS inventory and
+nameserver-management route; preserve Resend/DMARC records; arrange a final source
+export or reconcile source deltas while preventing concurrent writes; verify
+production admin sign-in; configure public-domain admin protection and rollback;
+obtain Jared's approval of the exact DNS/domain changes. Cloudflare Worker custom
+domains require an active Cloudflare zone. Keep Replit serving until this is ready.
