@@ -164,3 +164,25 @@ export or reconcile source deltas while preventing concurrent writes; verify
 production admin sign-in; configure public-domain admin protection and rollback;
 obtain Jared's approval of the exact DNS/domain changes. Cloudflare Worker custom
 domains require an active Cloudflare zone. Keep Replit serving until this is ready.
+
+
+### Production connection verified
+
+The [production connection job](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46760153076/job/143047187511)
+passed on December 1, 2026 at 4:31 p.m. Central from commit
+`1e653bdffad826285e8c17064d848e801a587d38`.
+Worker upload version: `fe159706-b684-4330-a3eb-95a889050478` (the subsequent
+secret-binding update may create a later version). Access application:
+`4d4ed093-ad83-4215-8ed0-d3eb46309f88`.
+The encrypted Resend binding and exact database binding were verified after
+deployment. All four tested unauthenticated paths redirected to the intended
+Access issuer. Database aggregates remained 7 claims / 1 giveaway / 2 import
+markers / 182 historical visits / 2 historical booking clicks; outbox and mail
+attempt counts stayed zero. All 68 backend tests and the CI build/runtime checks
+passed. Human sign-in to this new production application remains pending.
+
+The Cloudflare dashboard session was found signed out during the domain-readiness
+check. No domain/zone/nameserver changes were made. Replit's official domain
+purchase documentation describes record management and support-assisted transfers,
+but does not document nameserver changes; confirm the account's actual controls
+before choosing a transfer or support request. No transfer was initiated.

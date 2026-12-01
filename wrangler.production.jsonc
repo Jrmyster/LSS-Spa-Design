@@ -1,7 +1,7 @@
 {
-  // Prepared production target, not yet deployed or attached to the live domain.
+  // Public cutover template. Production is deployed with a separate private staging entry.
   // Historical data is verified in the separate database below.
-  // Configure production Access and email before activation; preserve the data.
+  // Domain-specific admin Access and final approval are required before public activation.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lss-spa-production",
   "main": "artifacts/cloudflare-api/src/worker.mjs",
