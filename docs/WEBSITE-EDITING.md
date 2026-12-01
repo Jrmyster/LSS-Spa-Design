@@ -10,7 +10,8 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
 - A promotion visibility edit was saved through Pages CMS and then restored. GitHub commits `df5f884` and `738771a` confirm the two saves; the final content matches the original values. Content validation and the GitHub preview checks passed after the restore.
 - This branch starts from the latest version published through Replit, including the four promotions, contact buttons, mobile navigation improvements and removal of the Summer Special.
 - The live custom domain is still served by Replit. Saving to the test branch will not update that live site.
-- Cloudflare is not connected and there is no deployed preview URL yet. Google sign-in returned "Unable to sign in. Try again or use your email and password." Manual sign-in is the next account step.
+- Jared connected Cloudflare to this repository and created a Worker named `lss-spa-design`. The first build shown on November 30, 2026 selected `main`, pnpm 9.10.0, `pnpm run build` and `npx wrangler deploy`; it failed during dependency installation with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. No deployed preview URL has been verified yet.
+- The preview configuration now matches that existing Worker name. Set Cloudflare's production branch for this preview Worker to `feat/free-content-editor` and use the preview commands below. This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation and preview build checks.
 - Kim has not been invited yet; first complete the hosted preview test described below.
 - A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
 
@@ -49,7 +50,7 @@ Jared's Pages CMS sign-in and GitHub app connection are complete. Open this repo
 
 ## Cloudflare preview
 
-Create a free Worker named `lss-spa-editor-preview` and connect it to this repository:
+Use the existing free Worker named `lss-spa-design`, connected to this repository. It remains a preview despite the dashboard calling its selected branch "Production":
 
 - Branch: `feat/free-content-editor`.
 - Root directory: repository root.
@@ -58,6 +59,10 @@ Create a free Worker named `lss-spa-editor-preview` and connect it to this repos
 - Deploy: `npx wrangler deploy --config wrangler.preview.jsonc`.
 - Build-time `BASE_PATH`: `/` (also the default).
 - Do not attach `lssspawellness.com` or change DNS during preview setup.
+
+In **Settings > Build**, change the Git production branch and build/deploy commands together. Leave the root at `/`. Start a new build from `feat/free-content-editor` after saving; retrying the old `main` commit does not select the editor branch. A new commit pushed to the selected branch also triggers the Git-connected build.
+
+The dependency error above is addressed by using the prepared branch's pinned pnpm version. Keep `pnpm install --frozen-lockfile`; do not regenerate the lockfile under pnpm 9 or remove the frozen-lockfile check to get past the error. Cloudflare reads `packageManager` from the root `package.json` to select pnpm 10.34.9.
 
 `wrangler.preview.jsonc` serves the existing Vite build with SPA navigation. It has no database, email credentials, paid bindings or live-domain routes. Preview builds add `noindex`, exclude the existing Google tag from preview HTML, skip the internal visit counter and block coupon submissions without collecting customer details. Production builds retain the Google tag at its existing source entry point.
 
