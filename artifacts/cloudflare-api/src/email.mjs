@@ -89,6 +89,36 @@ export function emailFailure(error) {
       ? "RUNTIME_UNSUPPORTED"
       : "DELIVERY_FAILED";
   const responseCode = Number(error?.responseCode);
+  const originalCode = new Set([
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "EHOSTUNREACH",
+    "ENETUNREACH",
+    "ENOTFOUND",
+    "EAI_AGAIN",
+    "ETIMEDOUT",
+    "ERR_TLS_CERT_ALTNAME_INVALID",
+    "CERT_HAS_EXPIRED",
+    "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+    "ERR_OPTION_NOT_IMPLEMENTED",
+    "ERR_INVALID_ARG_VALUE",
+  ]).has(error?.originalCode)
+    ? error.originalCode
+    : undefined;
+  // Classify known runtime messages locally. Never return the original text.
+  const message = String(error?.message || "");
+  const reason =
+    /proxy request failed, cannot connect to the specified address/i.test(
+      message,
+    )
+      ? "NETWORK_DESTINATION_DENIED"
+      : /TLS Handshake Failed/i.test(message)
+        ? "TLS_HANDSHAKE_FAILED"
+        : /not implemented|not supported|unsupported/i.test(message)
+          ? "RUNTIME_UNSUPPORTED"
+          : /certificate|cert_altname/i.test(message)
+            ? "CERTIFICATE_ERROR"
+            : undefined;
   const stage = [
     "CONN",
     "EHLO",
@@ -104,6 +134,8 @@ export function emailFailure(error) {
     : undefined;
   return {
     code,
+    ...(originalCode ? { originalCode } : {}),
+    ...(reason ? { reason } : {}),
     ...(Number.isInteger(responseCode) &&
     responseCode >= 400 &&
     responseCode <= 599

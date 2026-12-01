@@ -58,11 +58,41 @@ test("email diagnostics reveal only fixed codes and require authenticated same-o
   assert.deepEqual(
     emailFailure({
       code: "private-value",
+      originalCode: "private-value",
       message: "private-value",
       command: "private-value",
       responseCode: "private-value",
     }),
     { code: "DELIVERY_FAILED" },
+  );
+  assert.deepEqual(
+    emailFailure({
+      code: "ESOCKET",
+      command: "CONN",
+      originalCode: "ECONNRESET",
+      message:
+        "proxy request failed, cannot connect to the specified address private-address",
+    }),
+    {
+      code: "ESOCKET",
+      originalCode: "ECONNRESET",
+      reason: "NETWORK_DESTINATION_DENIED",
+      stage: "CONN",
+    },
+  );
+  assert.deepEqual(
+    emailFailure({
+      code: "ESOCKET",
+      message: "TLS Handshake Failed. private-data",
+    }),
+    { code: "ESOCKET", reason: "TLS_HANDSHAKE_FAILED" },
+  );
+  assert.deepEqual(
+    emailFailure({
+      code: "ESOCKET",
+      message: "options.foo is not implemented private-data",
+    }),
+    { code: "ESOCKET", reason: "RUNTIME_UNSUPPORTED" },
   );
   const env = environment(database());
   env.PUBLIC_WRITES_ENABLED = "false";

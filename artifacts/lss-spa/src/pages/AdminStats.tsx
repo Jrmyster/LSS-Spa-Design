@@ -89,11 +89,13 @@ export default function AdminStats() {
         code?: string;
         responseCode?: number;
         stage?: string;
+        originalCode?: string;
+        reason?: string;
       } = await response.json();
       setEmailResult(
         data.ok
           ? "Email server connection verified. No email was sent."
-          : `Email connection needs attention (${data.code ?? "UNKNOWN"}${data.responseCode ? ` ${data.responseCode}` : ""}${data.stage ? `, ${data.stage}` : ""}). No email was sent.`,
+          : `Email connection needs attention (${data.code ?? "UNKNOWN"}${data.responseCode ? ` ${data.responseCode}` : ""}${data.stage ? `, ${data.stage}` : ""}${data.originalCode ? `, ${data.originalCode}` : ""}${data.reason ? `, ${data.reason}` : ""}). No email was sent.`,
       );
     } catch {
       setEmailResult(
