@@ -22,6 +22,30 @@ permissions:
   contents: read
 
 jobs:
+  migrate-production-data:
+    name: Preserve and verify the production data baseline
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[data-migration]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lss-spa-production-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Test reconciliation and import boundaries without credentials
+        run: node --test artifacts/cloudflare-api/test/production-data.test.mjs
+      - name: Import all available historical records into a separate unbound D1 database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migrate-production-data.mjs
+
   migration-readiness:
     name: Read-only admin, email and data checks
     if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design'

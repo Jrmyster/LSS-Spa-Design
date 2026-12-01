@@ -157,3 +157,13 @@ The design uses Workers, D1 and Access rather than a paid Replit editor subscrip
 Do not cancel Replit until the custom domain, database transfer, real delivery and recovery path have all been verified and Jared approves cancellation.
 
 References: [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [D1 free-tier behavior](https://developers.cloudflare.com/d1/reference/faq/), [Access JWT validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/), [Worker rate limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [Nodemailer](https://github.com/nodemailer/nodemailer).
+
+## December 1 preservation import
+
+Jared asked to finish the data migration. His clarification about a test referred to Kim's email, not the March signup history. Both historical snapshots are therefore preserved as potentially real records. Reconciliation found five identical overlapping claim IDs, seven unique claims in total and one giveaway entry, with no conflicting IDs or identities. Historical counters are preserved using their maximums (182 visits and two booking clicks), not summed or described as verified current traffic.
+
+The explicitly triggered `[data-migration]` workflow prepares a separate `lss-spa-production` D1 database without deploying or binding a Worker. It checks the historical files against `scripts/legacy-snapshot-manifest.json`, requires the live API lists still to be empty, validates every record locally in SQLite, and verifies every imported field against D1 after transfer. The live APIs can mask file-read errors, so this is a preservation baseline of all available records, not a claimed export of the running Replit filesystem. A final old-source/delta check is still required at the approved domain cutover.
+
+An existing production Worker or an unowned/conflicting target database stops the job. The matching import can resume after interruption without overwriting changed records. The one synthetic Cloudflare preview claim is not a source. The production outbox and email-attempt tables must remain empty. The workflow prints only aggregate counts, a whole-source checksum, database identity and verification flags; no contact details or credentials are emitted. The private checkpoint ZIP remains the recovery copy of both original snapshots.
+
+Local verification passed all 62 backend tests, including reconciliation, interruption recovery, idempotence, unknown-target refusal and detection of mismatched content despite matching counts. Remote completion must be recorded from the actual migration job; local tests alone do not establish transfer success.
