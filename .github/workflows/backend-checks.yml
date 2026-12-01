@@ -71,7 +71,7 @@ jobs:
   connect-preview:
     name: Configure private preview sign-in and sender
     needs: backend
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-setup]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -101,6 +101,42 @@ jobs:
           LSS_EMAIL_PASS: ${{ secrets.LSS_EMAIL_PASS }}
         run: node artifacts/cloudflare-api/scripts/preview-setup.mjs
       - name: Report final configuration and counts
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
+
+  test-preview-email:
+    name: Bounded private preview email test
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-email-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: lss-spa-backend-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Verify email-test boundaries without credentials
+        run: node --test artifacts/cloudflare-api/test/preview-email-check.test.mjs
+      - name: Allow one private browser test and restore disabled state
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/preview-email-check.mjs
+      - name: Ensure preview sending and writes are disabled
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/preview-email-check.mjs --disable
+      - name: Report final configuration and aggregate counts
         if: always()
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
