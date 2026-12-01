@@ -13,7 +13,8 @@
     "test:backend": "pnpm --filter @workspace/cloudflare-api test",
     "check:backend": "pnpm --filter @workspace/cloudflare-api check:bundle",
     "build:backend-preview": "pnpm --filter @workspace/lss-spa run build:backend-preview",
-    "test:backend-runtime": "pnpm --filter @workspace/cloudflare-api exec node test/runtime-smoke.mjs"
+    "test:backend-runtime": "pnpm --filter @workspace/cloudflare-api exec node test/runtime-smoke.mjs",
+    "deploy:backend-preview": "pnpm --filter @workspace/cloudflare-api exec wrangler deploy --config ../../wrangler.backend.jsonc"
   },
   "private": true,
   "devDependencies": {

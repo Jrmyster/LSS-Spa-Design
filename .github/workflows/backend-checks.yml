@@ -35,6 +35,5 @@ jobs:
       - run: node --test scripts/site-content.test.mjs
       - run: pnpm run typecheck:libs
       - run: pnpm --filter @workspace/lss-spa run typecheck
-      - run: pnpm run build:backend-preview
-      - run: pnpm run check:backend
+      - run: pnpm run deploy:backend-preview --dry-run
       - run: pnpm run test:backend-runtime

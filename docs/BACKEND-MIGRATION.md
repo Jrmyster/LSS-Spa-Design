@@ -51,13 +51,33 @@ GitHub's backend checks repeat the same checks. Passing local/CI tests is not pr
 
 This requires an authenticated Cloudflare connection to Jared's account. The setup session did not have one: `wrangler whoami` reported unauthenticated, and the available cloud browser did not contain the signed-in local tabs. Do not request passwords in chat or repeatedly ask for the same Chrome extension setup.
 
+### Correct the CI command before retrying
+
+Cloudflare build `de33d18e-24ba-40bb-9959-28bd434985a7` failed because it ran `pnpm run build`. That recursive workspace command tried to build `artifacts/mockup-sandbox`, which requires Replit's `PORT` environment variable. Dependency installation and all TypeScript checks passed; the ignored `workerd` install-script warning was not the stopping error.
+
+Workers Builds stores its CI command in the dashboard/API, separately from Wrangler's `build.command`. For the existing `lss-spa-design` Worker, inspect Settings → Builds → Previews Base first, and replace the CI build command that still says `pnpm run build` with `pnpm run build:editor-preview`. The existing editor preview's production branch remains `feat/free-content-editor`. Verify the deploy/Preview command still selects `wrangler.preview.jsonc`; do not target `wrangler.backend.jsonc` from this differently named Worker.
+
+The backend should be connected as a **separate Worker** with these settings:
+
+| Setting | Backend preview value |
+| --- | --- |
+| Worker name | `lss-spa-backend-preview` |
+| Repository | `Jrmyster/LSS-Spa-Design` |
+| Production branch in this test Worker | `feat/cloudflare-backend` |
+| Root directory | `/` |
+| Build command | Leave blank; the deploy command builds the backend preview |
+| Deploy command | `pnpm run deploy:backend-preview` |
+
+The repository's deploy command uses its pinned Wrangler version and explicitly selects `wrangler.backend.jsonc`. That configuration runs `pnpm -w run build:backend-preview` before deployment, so it finds the workspace-root script even when Wrangler starts in the API package and cannot accidentally reuse a production or editor-only website build. Leaving the CI build command blank avoids building twice. A standalone CI build can instead use `pnpm run build:backend-preview`, but must not use the recursive root `build` command. Local/CI validation uses `pnpm run deploy:backend-preview --dry-run` and never changes a remote Worker.
+
+Official explanation: [Workers Builds sources of truth](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#sources-of-truth). A new commit or retry can only fix the reported CI command error after the dashboard setting is saved.
+
 1. Create the separate D1 preview database on the existing free plan, record its ID, and add that `database_id` to the `DB` binding in `wrangler.backend.jsonc`. Wrangler also supports provisioning an omitted ID on deploy, but explicit creation makes the target reviewable. Confirm the target account before doing either.
 2. Apply the schema, build the private preview and deploy the separate Worker. Keep the default switches off:
 
    ```sh
    pnpm --filter @workspace/cloudflare-api exec wrangler d1 migrations apply DB --remote --config ../../wrangler.backend.jsonc
-   pnpm run build:backend-preview
-   pnpm --filter @workspace/cloudflare-api exec wrangler deploy --config ../../wrangler.backend.jsonc
+   pnpm run deploy:backend-preview
    ```
 
 3. Configure Access for the entire backend preview hostname, with approved owner emails only. Verify an incognito request cannot reach the test site and an authorized sign-in can. Save the issuer and audience in the backend configuration. Test the Worker also rejects missing/forged JWTs, including through alternate Worker URLs.
