@@ -14,7 +14,7 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
 - The restored-content deployment was Cloudflare build `44111fa7-73d4-46ca-8f3a-1aa04692c9c3`, version `1d4b9750-5888-47c5-a614-c9a7d9c1bd42`. The homepage, printable menu and four promotion images returned HTTP 200. Browser checks confirmed the promotion artwork, real Square booking page and correct phone, text and email destinations. Preview HTML contains no Google tag, and both HTML and response headers specify `noindex, nofollow`; preview coupon/statistics API requests return the intended 503 response, and coupon form fields are disabled.
 - This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation, content checks, TypeScript checks and the preview build. A passing GitHub check alone does not establish that Cloudflare deployed successfully.
 - Kim's Pages CMS invitation was sent with Jared's approval on November 30, 2026. The Collaborators screen shows **Invitation pending**. Invitations expire after 24 hours; Kim still needs to accept it and check an edit from her own account.
-- A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
+- A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features. The isolated implementation and transfer plan are in [BACKEND-MIGRATION.md](BACKEND-MIGRATION.md) on `feat/cloudflare-backend`; deployment, real email delivery and live data transfer are still pending.
 
 ## Kim's routine edits
 

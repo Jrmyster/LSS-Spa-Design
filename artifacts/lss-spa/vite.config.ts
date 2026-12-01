@@ -28,11 +28,11 @@ if (!basePath) {
 }
 
 export default defineConfig(async ({ mode }) => ({
-  base: process.env.GITHUB_ACTIONS && mode !== "editor-preview"
+  base: process.env.GITHUB_ACTIONS && !mode.endsWith("-preview")
     ? "/LSS-Spa-Design/"
     : basePath,
   plugins: [
-    editableContentPlugin(mode === "editor-preview"),
+    editableContentPlugin(mode === "editor-preview" || mode === "backend-preview"),
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
@@ -52,6 +52,7 @@ export default defineConfig(async ({ mode }) => ({
   ],
   define: {
     "import.meta.env.VITE_SITE_PREVIEW": JSON.stringify(mode === "editor-preview" ? "true" : "false"),
+    "import.meta.env.VITE_BACKEND_PREVIEW": JSON.stringify(mode === "backend-preview" ? "true" : "false"),
   },
   resolve: {
     alias: {

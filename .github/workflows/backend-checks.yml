@@ -1,0 +1,40 @@
+name: Check Cloudflare backend migration
+
+on:
+  push:
+    branches: [feat/cloudflare-backend]
+  pull_request:
+    paths:
+      - artifacts/cloudflare-api/**
+      - artifacts/lss-spa/src/pages/AdminStats.tsx
+      - artifacts/lss-spa/src/App.tsx
+      - artifacts/lss-spa/src/lib/content.ts
+      - artifacts/lss-spa/vite.config.ts
+      - '**/package.json'
+      - scripts/*backend*.mjs
+      - wrangler.backend.jsonc
+      - pnpm-lock.yaml
+      - .github/workflows/backend-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:backend
+      - run: pnpm run check:content
+      - run: node --test scripts/site-content.test.mjs
+      - run: pnpm run typecheck:libs
+      - run: pnpm --filter @workspace/lss-spa run typecheck
+      - run: pnpm run build:backend-preview
+      - run: pnpm run check:backend
+      - run: pnpm run test:backend-runtime
