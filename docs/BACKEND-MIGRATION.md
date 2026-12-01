@@ -2,6 +2,8 @@
 
 Status: implementation on `feat/cloudflare-backend`, stacked on `feat/free-content-editor`. The isolated Cloudflare backend preview was deployed and remotely verified on December 1, 2026. This is not a completed production migration. No live customer records have been transferred. Jared successfully signed into the private preview dashboard through Cloudflare Access on December 1 at 10:41 a.m. Central. Actual website-email delivery remains unverified. The existing Replit custom domain and the working Pages CMS preview remain separate.
 
+Email blocker verified at 11:25 a.m. Central: the saved app password reached the encrypted preview binding, but Cloudflare refused the outgoing Gmail SMTP connection before authentication (`ESOCKET / CONN / NETWORK_DESTINATION_DENIED`). The single synthetic test claim saved correctly; both email attempts failed. The preview retains one test claim and two pending outbox records with writes and sending off. These test records must never enter production. Credential configuration and local SMTP compatibility do not establish delivery; complete a supported email transport and inbox checks before cutover.
+
 ## What is replaced
 
 | Existing Replit behavior                                   | Cloudflare replacement                                            |
@@ -89,7 +91,7 @@ Official explanations: [Workers Builds sources of truth](https://developers.clou
    ```
 
 3. Configure Access for the entire backend preview hostname, with approved owner emails only. Verify an incognito request cannot reach the test site and an authorized sign-in can. Save the issuer and audience in the backend configuration. Test the Worker also rejects missing/forged JWTs, including through alternate Worker URLs.
-4. Enter the existing sender account and Gmail app password directly as Cloudflare **secrets** `EMAIL_USER` and `EMAIL_PASS`. Use the dashboard or the interactive `wrangler secret put` command with the backend config; never use plaintext vars, command-line values, screenshots or repository files for credentials. No new paid email provider is required by this implementation.
+4. The existing sender account and Gmail app password were transferred directly into encrypted Cloudflare **secrets** `EMAIL_USER` and `EMAIL_PASS`. Do not repeat credential setup to fix the verified network denial. A supported alternative email transport must be configured and tested within Jared's zero-cost requirement. Never use plaintext vars, command-line values, screenshots or repository files for credentials.
 5. Enable preview writes, leaving email disabled while synthetic-data checks run. Check a valid claim, repeat claim, validation failure, visit, booking click, and the authorized dashboard. Confirm legacy private endpoints return 401 without a valid assertion. Database counts must match.
 6. With permission for a real test to the chosen recipient and Kim's existing business inbox, enable email and submit one new test claim. Confirm the customer confirmation and Kim's notification actually arrive; queued or `sent` status alone is insufficient evidence of inbox delivery. The code uses `smtp.gmail.com:465` with TLS and certificate verification; successful local bundling does not prove that Gmail accepts the deployed Worker.
 7. Add a five-minute retry schedule, `"triggers": { "crons": ["*/5 * * * *"] }`, when delivery is ready. Test a scheduled run and an intentionally failed/recovered send in staging. Check `/api/admin/email-status` for pending/dead jobs.

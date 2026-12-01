@@ -95,7 +95,9 @@ export default function AdminStats() {
       setEmailResult(
         data.ok
           ? "Email server connection verified. No email was sent."
-          : `Email connection needs attention (${data.code ?? "UNKNOWN"}${data.responseCode ? ` ${data.responseCode}` : ""}${data.stage ? `, ${data.stage}` : ""}${data.originalCode ? `, ${data.originalCode}` : ""}${data.reason ? `, ${data.reason}` : ""}). No email was sent.`,
+          : data.code === "SEND_TEST_REQUIRED"
+            ? "Resend is configured. A delivery test is still required. No email was sent."
+            : `Email connection needs attention (${data.code ?? "UNKNOWN"}${data.responseCode ? ` ${data.responseCode}` : ""}${data.stage ? `, ${data.stage}` : ""}${data.originalCode ? `, ${data.originalCode}` : ""}${data.reason ? `, ${data.reason}` : ""}). No email was sent.`,
       );
     } catch {
       setEmailResult(

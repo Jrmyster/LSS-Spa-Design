@@ -1,11 +1,19 @@
 import nodemailer from "nodemailer";
+import {
+  resendConfigured,
+  sendResend,
+  verifyResendConfiguration,
+} from "./resend.mjs";
 
 const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
 const KIM_EMAIL = "lsswellness73@icloud.com";
 const MAX_ATTEMPTS = 5;
 
 export const emailConfigured = (env) =>
-  Boolean(env.EMAIL_USER && env.EMAIL_PASS);
+  env.EMAIL_PROVIDER === "resend"
+    ? resendConfigured(env)
+    : (!env.EMAIL_PROVIDER || env.EMAIL_PROVIDER === "gmail") &&
+      Boolean(env.EMAIL_USER && env.EMAIL_PASS);
 const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -18,7 +26,11 @@ const escapeHtml = (value) =>
 export function composeEmail(job, env) {
   const firstName = job.name.trim().split(/\s+/)[0];
   const common = {
-    from: { name: "Kim Collins — LSS Spa & Wellness", address: env.EMAIL_USER },
+    from: {
+      name: "Kim Collins — LSS Spa & Wellness",
+      address:
+        env.EMAIL_PROVIDER === "resend" ? env.EMAIL_FROM : env.EMAIL_USER,
+    },
     replyTo: KIM_EMAIL,
     messageId: `<lss-${job.id}@lssspawellness.com>`,
   };
@@ -82,6 +94,13 @@ export function emailFailure(error) {
     "EMESSAGE",
     "ESTREAM",
     "ECONFIG",
+    "EPERMISSION",
+    "ERATELIMIT",
+    "EAPI_CONFLICT",
+    "EAPI_UNAVAILABLE",
+    "EAPI_REDIRECT",
+    "EAPI_RESPONSE",
+    "ENETWORK",
   ]);
   const code = codes.has(error?.code)
     ? error.code
@@ -134,6 +153,11 @@ export function emailFailure(error) {
     : undefined;
   return {
     code,
+    ...(Number.isInteger(error?.httpStatus) &&
+    error.httpStatus >= 300 &&
+    error.httpStatus <= 599
+      ? { httpStatus: error.httpStatus }
+      : {}),
     ...(originalCode ? { originalCode } : {}),
     ...(reason ? { reason } : {}),
     ...(Number.isInteger(responseCode) &&
@@ -146,6 +170,7 @@ export function emailFailure(error) {
 }
 
 export async function verifyEmailConnection(env) {
+  if (env.EMAIL_PROVIDER === "resend") return verifyResendConfiguration(env);
   if (!emailConfigured(env)) return { ok: false, code: "NOT_CONFIGURED" };
   let transport;
   try {
@@ -159,7 +184,13 @@ export async function verifyEmailConnection(env) {
   }
 }
 
-export async function sendEmail(job, env) {
+export async function sendEmail(job, env, { fetcher = fetch } = {}) {
+  if (!emailConfigured(env))
+    throw Object.assign(new Error("Email is not configured."), {
+      code: "ECONFIG",
+    });
+  if (env.EMAIL_PROVIDER === "resend")
+    return sendResend(job, composeEmail(job, env), env, fetcher);
   const transport = emailTransport(env);
   try {
     await transport.sendMail(composeEmail(job, env));
@@ -202,7 +233,7 @@ export async function flushOutbox(
       .first();
     if (!row) continue;
     const dailyLimit = Math.min(
-      400,
+      env.EMAIL_PROVIDER === "resend" ? 100 : 400,
       Math.max(1, Number(env.EMAIL_DAILY_LIMIT) || 100),
     );
     const budget = await env.DB.prepare(
