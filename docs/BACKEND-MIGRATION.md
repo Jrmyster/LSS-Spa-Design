@@ -18,7 +18,7 @@ The email acknowledges the requested coupon code without choosing between the ex
 
 ## Isolation and access
 
-- `wrangler.preview.jsonc` still serves the existing static editor preview. Do not change that Worker's branch or build settings to deploy this backend.
+- `wrangler.preview.jsonc` still serves the existing static editor preview. The default `wrangler.jsonc` targets the same static editor Worker for automatic branch Previews. Do not change that Worker's branch or build settings to deploy this backend.
 - `wrangler.backend.jsonc` names a separate Worker and D1 database, both `lss-spa-backend-preview`. It has no custom-domain routes, cron trigger, credentials or Access audience configured.
 - Submissions and email delivery default to disabled. A missing database, Access configuration or rate-limit binding rejects submissions rather than collecting unprotected customer data.
 - Build the backend preview using `pnpm run build:backend-preview`. It enables the existing form and private dashboard UI for testing, excludes the Google tag and adds no-index directives. Put the entire backend preview host behind Access before enabling writes or loading any real records.
@@ -37,6 +37,7 @@ pnpm run test:backend
 pnpm run check:content
 node --test scripts/site-content.test.mjs
 env -u PORT -u BASE_PATH -u REPL_ID pnpm run build
+pnpm --filter @workspace/cloudflare-api exec wrangler --cwd ../.. deploy --dry-run
 pnpm run deploy:backend-preview --dry-run
 pnpm run test:backend-runtime
 ```
@@ -55,7 +56,11 @@ Cloudflare builds `de33d18e-24ba-40bb-9959-28bd434985a7` and `85bd2621-1151-453b
 
 The default `build` command now typechecks the workspace and builds only the LSS website and Express API. The optional mockup sandbox remains available through `pnpm run build:workspace` with its own environment configured. CI runs the exact default build with `PORT`, `BASE_PATH` and `REPL_ID` unset, then builds the isolated backend preview. This fixes the reported missing-PORT failure in the repository even if the CI command is still `pnpm run build`; it does not change Cloudflare's saved settings or guarantee its later deploy command is correct.
 
-Workers Builds stores its CI command in the dashboard/API, separately from Wrangler's `build.command`. For the existing `lss-spa-design` Worker, inspect Settings → Builds → Previews Base first, and replace the CI build command that still says `pnpm run build` with `pnpm run build:editor-preview`. The existing editor preview's production branch remains `feat/free-content-editor`. Verify the deploy/Preview command still selects `wrangler.preview.jsonc`; do not target `wrangler.backend.jsonc` from this differently named Worker.
+The next supplied log, build `7ecdfcc4-2e79-486d-8f2f-7dbecc38df29`, confirmed that the fixed default build succeeds in Cloudflare. Its separate deployment step ran `npx wrangler preview` without a config argument and failed because no default configuration supplied a `previews` block.
+
+The repository now includes `wrangler.jsonc` for that exact default command. It names the existing `lss-spa-design` Worker, builds editor-preview assets, rejects all API requests through the existing static preview Worker, and includes the required empty `previews` block. Assets and compatibility settings stay at the top level. It has no D1 database, email credentials, custom-domain routes or backend bindings. The old explicit `wrangler.preview.jsonc` deployment continues to work independently. Local/CI dry runs validate default config discovery, asset rebuilding and bundling; the `wrangler preview` CLI has no dry-run option, so remote branch-preview creation must still be verified from Cloudflare's actual result.
+
+Workers Builds stores its CI command in the dashboard/API, separately from Wrangler's `build.command`. For the existing `lss-spa-design` Worker, `pnpm run build:editor-preview` is the more focused build command, while `pnpm run build` is now compatible. The existing editor preview's production branch remains `feat/free-content-editor`, with deploy command `npx wrangler deploy --config wrangler.preview.jsonc`. Its branch Preview command can remain `npx wrangler preview`, which now finds the default `wrangler.jsonc`. Do not target `wrangler.backend.jsonc` from this differently named Worker.
 
 The backend should be connected as a **separate Worker** with these settings:
 
@@ -70,7 +75,7 @@ The backend should be connected as a **separate Worker** with these settings:
 
 The repository's deploy command uses its pinned Wrangler version and explicitly selects `wrangler.backend.jsonc`. That configuration runs `pnpm -w run build:backend-preview` before deployment, so it finds the workspace-root script even when Wrangler starts in the API package and cannot accidentally reuse a production or editor-only website build. Leaving the CI build command blank avoids building twice. A standalone CI build can instead use `pnpm run build:backend-preview`; the default root build is compatible but does extra work and produces production assets that the deploy hook must replace. Local/CI validation uses `pnpm run deploy:backend-preview --dry-run` and never changes a remote Worker.
 
-Official explanation: [Workers Builds sources of truth](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#sources-of-truth). The repository fix makes the default build usable, while the explicit preview command remains the correct CI setting for the existing editor preview.
+Official explanations: [Workers Builds sources of truth](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#sources-of-truth) and [Preview configuration](https://developers.cloudflare.com/workers/previews/configuration/). The repository fixes make the default build and Preview configuration usable without another dashboard command change.
 
 1. Create the separate D1 preview database on the existing free plan, record its ID, and add that `database_id` to the `DB` binding in `wrangler.backend.jsonc`. Wrangler also supports provisioning an omitted ID on deploy, but explicit creation makes the target reviewable. Confirm the target account before doing either.
 2. Apply the schema, build the private preview and deploy the separate Worker. Keep the default switches off:
