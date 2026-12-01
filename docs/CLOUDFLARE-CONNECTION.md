@@ -71,7 +71,7 @@ The job receives the app password only in the setup step and writes it directly 
 
 Zero Trust Free onboarding is now complete. For future accounts only: if Cloudflare reports that Access is not enabled, complete the account's **Zero Trust Free** onboarding first. The job deliberately cannot create subscriptions, accept plan terms, change account-wide protection or select a paid plan. Then re-run the setup job with the same scoped token.
 
-Read-only public checks on December 1 still returned zero live claims, zero giveaway entries, zero visits and zero booking clicks. These do not reconcile with the nonzero historical JSON snapshots in the repository. The active Replit runtime's working directory and data files must be established before selecting the import source. An unsigned Replit browser session showed an app-access/sign-in page, not the running deployment's files.
+Read-only public checks on December 1 at 10:46 a.m. Central returned zero live claims, zero giveaway entries, three visits and zero booking clicks. These do not reconcile with the nonzero historical JSON snapshots in the repository. The active Replit runtime's working directory and data files must be established before selecting the import source. An unsigned Replit browser session showed an app-access/sign-in page, not the running deployment's files.
 
 Public DNS checks found the apex A record `34.111.179.208`, TTL 300, and authoritative nameservers `ns1cny.name.com`, `ns2ckr.name.com`, `ns3jkl.name.com`, `ns4hny.name.com`. `www.lssspawellness.com` returned NXDOMAIN. Preserve the current configuration and obtain a complete DNS inventory before any nameserver change; public queries for a few names are not a full zone export. A free-plan Workers custom-domain cutover must account for the zone's current external DNS hosting. No domain changes have been made.
 
@@ -79,7 +79,7 @@ Public DNS checks found the apex A record `34.111.179.208`, TTL 300, and authori
 
 - [Setup run on commit 512cda1](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46692438920) passed all 38 backend tests, content/type checks, builds and workerd checks. Access configuration and the unauthorized-visitor login gate passed.
 - The browser verified a successful human sign-in to `/admin-stats` using Jared’s account at 10:41 a.m. Central. This is separate from the automated report’s `humanSignInVerified: false`, which intentionally does not claim browser evidence.
-- The password-format check rejected the earlier saved secret without exposing or copying its value. GitHub shows `LSS_EMAIL_PASS` updated at 10:42:03 a.m. Central; a fresh run will check that update. No SMTP or inbox-delivery claim has been made.
+- The password-format check rejected the earlier saved secret without exposing or copying its value. GitHub shows `LSS_EMAIL_PASS` updated at 10:42:03 a.m. Central. A new push run on `59cae41` checked it at 10:46:51 a.m. Central and still rejected its format; the owner must replace it directly with only Google’s generated 16-character app password. Whitespace between its four groups is already accepted. No password characters or value were read or logged. No SMTP or inbox-delivery claim has been made.
 - Writes, email and giveaways remain disabled. All six database aggregate counts remain zero; there has been no live import or domain switch.
 
 ## References
