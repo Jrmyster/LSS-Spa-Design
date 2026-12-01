@@ -1,6 +1,6 @@
 # LSS Spa backend migration
 
-Status: implementation prepared on `feat/cloudflare-backend`, stacked on `feat/free-content-editor`. This is not a completed production migration. No live customer records or email credentials have been transferred. The existing Replit custom domain and the working Pages CMS preview remain separate.
+Status: implementation on `feat/cloudflare-backend`, stacked on `feat/free-content-editor`. The isolated Cloudflare backend preview was deployed and remotely verified on December 1, 2026. This is not a completed production migration. No live customer records or email credentials have been transferred. Admin sign-in and actual email delivery remain unverified. The existing Replit custom domain and the working Pages CMS preview remain separate.
 
 ## What is replaced
 
@@ -49,9 +49,9 @@ GitHub's backend checks repeat the same checks. Passing local/CI tests is not pr
 
 ## Remote preview setup
 
-This requires an authenticated Cloudflare connection to Jared's account. The setup session did not have one: `wrangler whoami` reported unauthenticated, and the available cloud browser did not contain the signed-in local tabs. Do not request passwords in chat or repeatedly ask for the same Chrome extension setup.
+The repository now has a working GitHub Actions connection to Jared's Cloudflare account. The token stays encrypted in GitHub and is injected only into the deployment/check step. Local Wrangler remains unauthenticated. Do not request passwords in chat or repeatedly ask for the same Chrome extension setup.
 
-Jared has authorized a GitHub Actions/API-token connection for the separate backend preview. Follow [CLOUDFLARE-CONNECTION.md](./CLOUDFLARE-CONNECTION.md) for the prepared workflow and one-time encrypted-secret setup. The workflow creates/reuses only an empty preview D1 database, deploys with collection/email off, and verifies the deployed result. It does not need another Cloudflare dashboard build configuration and does not activate the live site. The owner still needs to enter the scoped token into GitHub's encrypted secret before authentication can be verified.
+Jared authorized the connection and saved the token. The successful [connection job](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46578562248/job/142734944065) created/reused only an empty preview D1 database, deployed with collection/email off, and verified the deployed result. It does not need another Cloudflare dashboard build configuration and does not activate the live site. Follow [CLOUDFLARE-CONNECTION.md](./CLOUDFLARE-CONNECTION.md) for the verified status and the next Access, email and data checks.
 
 ### Build command compatibility
 

@@ -1,8 +1,10 @@
 # Connect the LSS Spa backend preview
 
-The GitHub workflow is prepared. Authentication is not connected until the job actually succeeds. The existing live Replit site and Kim's working Pages CMS preview have separate deployments.
+The GitHub connection succeeded on December 1, 2026 at 8:58 a.m. Central: [verified deployment job](https://github.com/Jrmyster/LSS-Spa-Design/actions/runs/46578562248/job/142734944065). The separate [backend preview](https://lss-spa-backend-preview.jaredrobertw.workers.dev/) passed remote health, private-route, disabled-submission and empty-database checks. The existing live Replit site and Kim's working Pages CMS preview remain separate. Admin sign-in, email delivery, authoritative data migration and the live-domain switch are still pending.
 
 ## One-time owner step
+
+This initial token setup has been completed. The instructions below are retained for credential replacement; do not create another token merely to repeat the completed connection.
 
 1. Open [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens). Select **Create Token → Create Custom Token**. Name it **LSS Spa GitHub backend preview**.
 2. Add only these account permissions:
@@ -28,7 +30,31 @@ It verifies database health, blocked private routes, disabled submissions, no pr
 
 This bootstrap does not change `lss-spa-design`, the live custom domain, DNS, Analytics settings, paid plans, account membership, or Replit. It does not grant ChatGPT a Cloudflare administrator account. It enables the repository's narrowly targeted deployment workflow to act with your token.
 
-The empty preview can be viewed publicly at its Workers subdomain. Access must be configured before real records or enabled submissions are introduced. This token deliberately has no Access configuration permission; that next setup step will be reviewed separately. Email credentials, an approved delivery test, authoritative Replit data reconciliation, and final live-domain approval remain necessary before Kim's saves can change the live site.
+The empty preview can be viewed publicly at its Workers subdomain. Access must be configured before real records or enabled submissions are introduced. The initial token did not include Access configuration permission. Email credentials, a delivery test, authoritative Replit data reconciliation, and final live-domain approval remain necessary before Kim's saves can change the live site.
+
+## Next authorized phase: sign-in, email and migration checks
+
+The workflow now includes a separate **Read-only admin, email and data checks** job. It reads only the dedicated preview Worker's configuration, aggregate D1 counts, and Access organization/application/identity-provider availability. Its D1 query is fixed to counts and counter totals; it cannot retrieve customer rows. It never sends email, changes settings, imports data, or switches the domain. Readiness remains false until actual human sign-in, inbox delivery, authoritative export/import reconciliation and cutover approval have been verified. A green audit job means the audit ran, not that the migration passed.
+
+To configure the approved sign-in, edit the existing token and add these permissions on the same specific Cloudflare account:
+
+| Scope   | Permission                 | Access |
+| ------- | -------------------------- | ------ |
+| Account | Access: Apps and Policies  | Edit   |
+| Account | Access: Organizations      | Read   |
+| Account | Access: Identity Providers | Edit   |
+
+Retain Workers Scripts and D1 Edit. Do not add DNS, billing, membership, all-account access or token-management permissions. If Cloudflare supplies a replacement token value, update the existing GitHub secret directly; never send the value through chat. The token cannot grant itself additional permissions. The job's Access read failures establish whether this owner step is still needed.
+
+The intended Access application protects only `lss-spa-backend-preview.jaredrobertw.workers.dev`, using email one-time PIN sign-in and one Allow policy for **jaredrobertw@gmail.com** and **kcfit7@gmail.com**. No email-domain-wide, Everyone, Bypass or service-token access is intended. It must not protect all Workers in the account. If Zero Trust is not enabled, the owner must complete its Free-plan onboarding before application setup. Login PIN delivery comes from Cloudflare and is separate from the website's Gmail coupon sender.
+
+After the application is created, its exact issuer and audience will configure the Worker's JWT verification. Test an authorized person's sign-in and an unauthorized request. The current bootstrap intentionally refuses to redeploy an advanced/activated preview, so its deployment configuration must be reviewed when adding Access or email credentials; do not remove that guard to bypass the review.
+
+For email, identify the existing Replit `EMAIL_USER` address first. Transfer `EMAIL_USER` and `EMAIL_PASS` directly through encrypted secrets. Do not reveal password values in the browser, chat, repository or logs. Test one welcome message to Jared and one lead notification to the existing business inbox, then verify actual inbox receipt. The existing implementation supports Gmail SMTP; an iCloud notification inbox is not proof that the SMTP sender is iCloud.
+
+Read-only public checks on December 1 still returned zero live claims, zero giveaway entries, zero visits and zero booking clicks. These do not reconcile with the nonzero historical JSON snapshots in the repository. The active Replit runtime's working directory and data files must be established before selecting the import source. An unsigned Replit browser session showed an app-access/sign-in page, not the running deployment's files.
+
+Public DNS checks found the apex A record `34.111.179.208`, TTL 300, and authoritative nameservers `ns1cny.name.com`, `ns2ckr.name.com`, `ns3jkl.name.com`, `ns4hny.name.com`. `www.lssspawellness.com` returned NXDOMAIN. Preserve the current configuration and obtain a complete DNS inventory before any nameserver change; public queries for a few names are not a full zone export. A free-plan Workers custom-domain cutover must account for the zone's current external DNS hosting. No domain changes have been made.
 
 ## References
 
