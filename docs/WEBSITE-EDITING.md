@@ -7,13 +7,13 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
 - Repository: `Jrmyster/LSS-Spa-Design`.
 - Editor/test branch: `feat/free-content-editor`.
 - Pages CMS is connected to Jared's GitHub account with access to this repository. All five forms and the four promotion image files were verified in the editor on November 30, 2026.
-- A promotion visibility edit was saved through Pages CMS and then restored. GitHub commits `df5f884` and `738771a` confirm the two saves; the final content matches the original values. Content validation and the GitHub preview checks passed after the restore.
+- The public preview is available at https://lss-spa-design.jaredrobertw.workers.dev/. A complete editor-to-deployment test passed on November 30, 2026: a promotion was hidden through Pages CMS (`d95fabbb`), the Cloudflare preview showed three images, then the promotion was restored (`9262a02`) and the preview again showed all four. Both commits passed Cloudflare and GitHub checks; the final content matches the original values.
 - This branch starts from the latest version published through Replit, including the four promotions, contact buttons, mobile navigation improvements and removal of the Summer Special.
 - The live custom domain is still served by Replit. Saving to the test branch will not update that live site.
-- Jared connected Cloudflare to this repository and created a Worker named `lss-spa-design`. The first build shown on November 30, 2026 selected `main`, pnpm 9.10.0, `pnpm run build` and `npx wrangler deploy`; it failed during dependency installation with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. No deployed preview URL has been verified yet.
-- The preview configuration now matches that existing Worker name. Jared confirmed saving the production branch `feat/free-content-editor`, preview build/deploy commands and root `/` in Cloudflare. The settings screenshot matches the configuration below, with builds enabled and all paths watched. This documentation update triggers a fresh build from that branch; its Cloudflare deployment result still needs verification.
+- Cloudflare Worker `lss-spa-design` uses branch `feat/free-content-editor`, the preview commands below and root `/`, with its public `workers.dev` address enabled. The original `main`/pnpm 9 build failed with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`; the corrected branch pins pnpm 10.34.9 and has now deployed successfully.
+- The restored-content deployment was Cloudflare build `44111fa7-73d4-46ca-8f3a-1aa04692c9c3`, version `1d4b9750-5888-47c5-a614-c9a7d9c1bd42`. The homepage, printable menu and four promotion images returned HTTP 200. Browser checks confirmed the promotion artwork, real Square booking page and correct phone, text and email destinations. Preview HTML contains no Google tag, and both HTML and response headers specify `noindex, nofollow`; preview coupon/statistics API requests return the intended 503 response, and coupon form fields are disabled.
 - This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation, content checks, TypeScript checks and the preview build. A passing GitHub check alone does not establish that Cloudflare deployed successfully.
-- Kim has not been invited yet; first complete the hosted preview test described below.
+- Kim's Pages CMS invitation was sent with Jared's approval on November 30, 2026. The Collaborators screen shows **Invitation pending**. Invitations expire after 24 hours; Kim still needs to accept it and check an edit from her own account.
 - A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
 
 ## Kim's routine edits
@@ -26,7 +26,7 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
    - **Homepage services:** edit the existing service descriptions, prices and add-on totals.
    - **Homepage packages:** edit the package prices, per-session text and savings shown in the package cards and linked treatment sections.
    - **Printable menu:** edit the service and package information in the printable menu.
-4. Save. Once Cloudflare's Git connection is active, a successful build updates the preview automatically. Open the preview and check the changed section on a phone.
+4. Save. A successful Cloudflare build updates [the preview](https://lss-spa-design.jaredrobertw.workers.dev/) automatically. Refresh the preview after the build finishes and check the changed section on a phone. These saves currently affect the preview, not the live custom domain.
 5. If a build fails, the last successful deployment stays available. Correct the field identified in the build log or ask Jared to restore the previous GitHub commit.
 
 Services and package lists currently edit existing entries. Adding a new service or changing the site layout needs a code change. The booking destination and location are displayed read-only: printed QR codes and location details also need updating if those change. Text embedded in an uploaded promotion picture must be changed in the picture itself.
@@ -45,9 +45,17 @@ These discrepancies existed before this editing setup. Both versions have been p
 
 When updating an offer, review both the homepage and printable menu, plus related totals and savings. Uploaded promotional graphics can also contain prices.
 
+The November 30 hosted review also found Hydra Facial listed at $100 on the website and printable menu, but $130 on the Square booking page. The homepage referral offer says $20 off while printable referral cards say 20% off. These values remain unchanged until Kim confirms the intended amounts.
+
+## Remaining layout review
+
+Desktop rendering and the narrow navigation controls were checked in the hosted preview. At a 454-CSS-pixel viewport, promotion images stacked in one column and the mobile menu opened. At approximately 340 CSS pixels, existing content overflow reached about 420 pixels, notably the Multi-Polar RF section label. A Contact navigation check also landed above the section after images loaded. These need follow-up before the production migration. The narrow checks used browser zoom, not a physical phone or a full mobile-device simulation.
+
 ## Account connection
 
-Jared's Pages CMS sign-in and GitHub app connection are complete. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. The editor save and GitHub build checks have passed. Once the hosted preview also passes, invite Kim from **Collaborators** using her confirmed email address. Do not invite her before the editing flow has been checked.
+Jared's Pages CMS sign-in and GitHub app connection are complete. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. The editor save, GitHub checks, automatic Cloudflare deployment and public preview checks have passed. Kim's invitation is pending acceptance. She should follow her invitation and sign in with the email address that received it; she does not need Jared's ChatGPT or GitHub account.
+
+Basic collaborator access covers the content and media exposed by `.pages.yml` in this repository. It does not grant configuration or collaborator-management access. Free collaborator access is not restricted to one branch, so use the editor/test branch while reviewing the setup. Branch-specific roles require the hosted Pro plan; no paid plan was enabled. See the [Pages CMS collaborator guide](https://pagescms.org/docs/guides/collaborators/).
 
 ## Cloudflare preview
 
