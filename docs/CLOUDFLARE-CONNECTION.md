@@ -22,6 +22,8 @@ The account ID is already fixed in the workflow; a second secret is not needed. 
 
 ## What the authorized connection does
 
+The initial bootstrap described below has completed. The workflow has now advanced to **Configure private preview sign-in and sender**, which configures the existing, empty, disabled preview. It no longer republishes the bootstrap on each push. The original bootstrap script remains available as a record of that stage and refuses to overwrite a preview once Access or email secrets are present. Later application-code deployment must preserve and verify the configured Access bindings and secrets.
+
 After all backend/content/runtime/production dry-run checks pass, a push on `feat/cloudflare-backend` can run the connection job. Pull-request jobs never receive this credential. Dependency installation and the frontend build happen before the deployment step receives the token.
 
 The job checks the fixed account and its existing `jaredrobertw.workers.dev` subdomain, then creates or reuses only the named `lss-spa-backend-preview` D1 database. It stops if that database contains records or an unfamiliar table, or if an unrelated/activated Worker already uses the name. It never deletes a database or imports records. It applies the schema and publishes the separate `lss-spa-backend-preview` Worker, with submissions, email, giveaways, and version-preview URLs disabled. An ephemeral configuration supplies the discovered D1 ID; no credential is written to it or to GitHub.
@@ -51,6 +53,23 @@ The intended Access application protects only `lss-spa-backend-preview.jaredrobe
 After the application is created, its exact issuer and audience will configure the Worker's JWT verification. Test an authorized person's sign-in and an unauthorized request. The current bootstrap intentionally refuses to redeploy an advanced/activated preview, so its deployment configuration must be reviewed when adding Access or email credentials; do not remove that guard to bypass the review.
 
 For email, identify the existing Replit `EMAIL_USER` address first. Transfer `EMAIL_USER` and `EMAIL_PASS` directly through encrypted secrets. Do not reveal password values in the browser, chat, repository or logs. Test one welcome message to Jared and one lead notification to the existing business inbox, then verify actual inbox receipt. The existing implementation supports Gmail SMTP; an iCloud notification inbox is not proof that the SMTP sender is iCloud.
+
+### Current setup job and secure email handoff
+
+Jared confirmed on December 1 that the existing sender is **jaredrobertw@gmail.com** and that he updated the token's Access permissions. The setup job checks whether Access itself is enabled, rather than assuming every HTTP 403 is a token-scope problem. It recognizes the provider's `access.api.error.not_enabled` machine reason without printing the error body or any credential.
+
+The setup script first verifies the managed preview marker, its exact D1 binding, all six empty aggregate counts and the disabled write/email/giveaway switches. It can create only the intended two-person Access application and an email PIN provider. It stops rather than broadening another application's accepted login methods, overwriting a different policy, enabling an account product or changing production. It verifies unauthenticated redirects to the exact organization login domain before saving the issuer and audience. A real human login still needs to be tested.
+
+The sender address is saved as the preview's encrypted `EMAIL_USER` binding independently of the Access check. To transfer the existing Gmail app password without exposing it to the chat:
+
+1. Open [the repository's new Actions secret form](https://github.com/Jrmyster/LSS-Spa-Design/settings/secrets/actions/new).
+2. Set the secret name to **LSS_EMAIL_PASS**.
+3. Paste the existing Replit `EMAIL_PASS` value directly into the secret field. Use the Gmail app password, not the Google account's normal password. Do not place it in a screenshot or message.
+4. Save. Re-run only the latest **Configure private preview sign-in and sender** job.
+
+The job receives the app password only in the setup step and writes it directly to Cloudflare's encrypted `EMAIL_PASS` binding. It never logs the value, saves it to a file or enables sending. If the secret is absent, the job preserves any existing Cloudflare password and reports whether one is configured. There is no need to add another secret for the confirmed sender address. The setup job does not send the real test emails; receipt must still be verified after configuration and admin sign-in.
+
+If Cloudflare reports that Access is not enabled, complete the existing account's **Zero Trust Free** onboarding first. The job deliberately cannot create subscriptions, accept plan terms, change account-wide protection or select a paid plan. Then re-run the setup job with the same scoped token.
 
 Read-only public checks on December 1 still returned zero live claims, zero giveaway entries, zero visits and zero booking clicks. These do not reconcile with the nonzero historical JSON snapshots in the repository. The active Replit runtime's working directory and data files must be established before selecting the import source. An unsigned Replit browser session showed an app-access/sign-in page, not the running deployment's files.
 

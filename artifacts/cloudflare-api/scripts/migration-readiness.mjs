@@ -20,6 +20,18 @@ export const COUNTS_SQL = `SELECT
   (SELECT visits FROM analytics_totals WHERE id = 1) AS visits,
   (SELECT booking_clicks FROM analytics_totals WHERE id = 1) AS booking_clicks`;
 
+// Recognize a provider's documented machine reason without printing its body.
+// A disabled product is not the same problem as an insufficient token scope.
+export function accessFailureReason(data) {
+  return (data?.errors || []).some(
+    (error) =>
+      typeof error.message === "string" &&
+      /\baccess\.api\.error\.not_enabled\b/.test(error.message),
+  )
+    ? "access_not_enabled"
+    : "unclassified";
+}
+
 // A separate read-only client: even a programming error cannot send an arbitrary
 // mutation, query customer rows, or forward credentials to a different account.
 export function readinessClient(token, fetcher = fetch) {
@@ -55,9 +67,11 @@ export function readinessClient(token, fetcher = fetch) {
         .map((error) => Number(error.code))
         .filter(Number.isFinite);
       // Provider text can contain private values. Only status and numeric codes leave this function.
-      throw new Error(
+      const error = new Error(
         `HTTP ${response.status}; API codes ${codes.join(",") || "unavailable"}`,
       );
+      error.reason = accessFailureReason(data);
+      throw error;
     }
     return data.result;
   };
@@ -97,6 +111,9 @@ export async function inspectReadiness(api) {
         ? error.message
         : "Check unavailable or returned an unexpected response.";
       report[name] = { checked: false, detail };
+      if (error.reason === "access_not_enabled")
+        report[name].reason =
+          "Access is not enabled on this Cloudflare account.";
     }
   };
   await Promise.all([
