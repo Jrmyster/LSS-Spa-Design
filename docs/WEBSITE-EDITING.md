@@ -11,7 +11,8 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
 - This branch starts from the latest version published through Replit, including the four promotions, contact buttons, mobile navigation improvements and removal of the Summer Special.
 - The live custom domain is still served by Replit. Saving to the test branch will not update that live site.
 - Jared connected Cloudflare to this repository and created a Worker named `lss-spa-design`. The first build shown on November 30, 2026 selected `main`, pnpm 9.10.0, `pnpm run build` and `npx wrangler deploy`; it failed during dependency installation with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. No deployed preview URL has been verified yet.
-- The preview configuration now matches that existing Worker name. Set Cloudflare's production branch for this preview Worker to `feat/free-content-editor` and use the preview commands below. This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation and preview build checks.
+- The preview configuration now matches that existing Worker name. Jared confirmed saving the production branch `feat/free-content-editor`, preview build/deploy commands and root `/` in Cloudflare. The settings screenshot matches the configuration below, with builds enabled and all paths watched. This documentation update triggers a fresh build from that branch; its Cloudflare deployment result still needs verification.
+- This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation, content checks, TypeScript checks and the preview build. A passing GitHub check alone does not establish that Cloudflare deployed successfully.
 - Kim has not been invited yet; first complete the hosted preview test described below.
 - A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
 
