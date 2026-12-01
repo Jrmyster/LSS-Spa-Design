@@ -1,3 +1,4 @@
+import { BOOKING_URL, SMS_URL, PHONE_DISPLAY } from "@/lib/content";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus } from "lucide-react";
@@ -209,14 +210,14 @@ export function FAQ() {
         >
           Have a different question?{" "}
           <a
-            href="sms:+18339245620"
+            href={SMS_URL}
             className="text-secondary font-semibold underline underline-offset-2 hover:text-secondary/80 transition-colors"
           >
-            Text us at (833) 924-5620
+            Text us at {PHONE_DISPLAY}
           </a>{" "}
           or{" "}
           <a
-            href="https://lss-spa-wellness-llc.square.site/"
+            href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="text-secondary font-semibold underline underline-offset-2 hover:text-secondary/80 transition-colors"

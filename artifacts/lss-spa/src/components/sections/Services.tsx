@@ -1,3 +1,6 @@
+import { servicePrice, addonPrice, packagePrice } from "@/lib/content";
+import { BOOKING_URL } from "@/lib/content";
+import editableContent from "@/content/services.json";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Snowflake, Sparkles, PlusCircle, FileText } from "lucide-react";
@@ -5,34 +8,12 @@ import { Link } from "wouter";
 import { RfFAQ } from "@/components/sections/RfFAQ";
 import { MicroneedlingSpotlight } from "@/components/sections/MicroneedlingSpotlight";
 
-const CRYOSKIN_SERVICES = [
-  { name: "CryoSlimming", description: "Permanently destroy fat cells & slim targeted areas", price: null },
-  { name: "CryoToning", description: "Tighten skin, reduce cellulite & tone skin", price: null },
-  { name: "CryoFacial", description: "Lift, tighten & brighten your face — takes years off", price: null },
-];
+const CRYOSKIN_SERVICES = editableContent.cryo;
 
-const FACIAL_SERVICES = [
-  { name: "Classic Facial", description: "Includes signature mask & aroma therapy", price: "$80" },
-  { name: "Hydra Facial", description: "Infuses with beneficial comfort & hydration", price: "$100" },
-  { name: "Cryo Facial With Coupler", description: "Lifts, Tones, Brightens & Firms — addresses signs of aging", price: "$200" },
-  { name: "Microneedling", description: "Minimally invasive treatment using fine needles to create controlled micro-injuries — triggers your body's natural healing response to boost collagen & elastin, smoothing wrinkles, reducing acne scars & improving overall texture.", price: "$375", href: "#microneedling" },
-  { name: "Cryo Shape or Tone", description: "Lose inches or tighten & tone your body", price: "$350" },
-  { name: "Multi-Polar RF + Red Light (For Face)", description: "Stimulates collagen, tightens skin & reduces fine lines with radio frequency energy", price: "$200" },
-  { name: "Multi-Polar RF + Red Light (For Body)", description: "Firms & contours body tissue using multi-polar radio frequency technology", price: "$350" },
-];
+const FACIAL_SERVICES = editableContent.facials;
 
 interface AddonService { name: string; description: string; price: string; total: string; }
-const ADDON_SERVICES: AddonService[] = [
-  { name: "Diamond Glow™", description: "Classic facial with DG upgrade. Exfoliates, infuses & extracts.", price: "$130", total: "$210" },
-  { name: "LED Light Therapy", description: "Addresses aging, hyperpigmentation, acne & sensitive skin.", price: "$50", total: "$130" },
-  { name: "NuFACE Micro Current", description: "Lifts & firms.", price: "$30", total: "$110" },
-  { name: "Pro Pen", description: "Intense resurfacing. Addresses aging & acne scars.", price: "$120", total: "$200" },
-  { name: "Cold Hammer", description: "Soothes & calms.", price: "$50", total: "$130" },
-  { name: "Chemical Peel", description: "Intense exfoliation — ideal for sun-damaged skin, acne & fine lines.", price: "$65", total: "$145" },
-  { name: "Multi-Polar RF + Red Light Upgrade", description: "Upgrade any facial for enhanced skin tightening and lifting.", price: "$175", total: "$255" },
-  { name: "Cryo Facial Upgrade", description: "Cryo facial upgrade to any Signature Facial. Brightens, tones & firms. Takes years off your skin.", price: "$175", total: "$255" },
-  { name: "Cryo Facial 10 Min Add On", description: "Lifts, brightens & tones. Instantly refreshes for your special event.", price: "$80", total: "$160" },
-];
+const ADDON_SERVICES = editableContent.addons;
 
 export function Services() {
   return (
@@ -345,14 +326,14 @@ export function Services() {
                   {/* Single session */}
                   <div className="rounded-xl border border-border/50 bg-white px-4 py-3.5 flex flex-col gap-0.5 shadow-sm">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Single Session</p>
-                    <p className="text-2xl font-black text-primary leading-none">$200</p>
+                    <p className="text-2xl font-black text-primary leading-none">{servicePrice("facials-6")}</p>
                   </div>
 
                   {/* Facial upgrade */}
                   <div className="rounded-xl border border-border/50 bg-white px-4 py-3.5 flex flex-col gap-0.5 shadow-sm">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Upgrade to a Facial</p>
-                    <p className="text-2xl font-black text-primary leading-none">$175</p>
-                    <p className="text-[11px] text-muted-foreground">Total: $255 with facial</p>
+                    <p className="text-2xl font-black text-primary leading-none">{addonPrice("addons-7").price}</p>
+                    <p className="text-[11px] text-muted-foreground">Total: {addonPrice("addons-7").total} with facial</p>
                   </div>
 
                   {/* Series of 5 */}
@@ -361,9 +342,9 @@ export function Services() {
                       Popular
                     </span>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-violet-700">Series of 5</p>
-                    <p className="text-2xl font-black text-violet-700 leading-none">$1,000</p>
+                    <p className="text-2xl font-black text-violet-700 leading-none">{packagePrice("rf-1").price}</p>
                     <p className="text-[11px] text-violet-600 font-semibold">
-                      +1 session FREE — save $200!
+                      +1 session FREE — save {packagePrice("rf-1").savings}!
                     </p>
                   </div>
 
@@ -373,8 +354,8 @@ export function Services() {
                       Best Value
                     </span>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-violet-800">Series of 10</p>
-                    <p className="text-2xl font-black text-violet-800 leading-none">$1,900</p>
-                    <p className="text-[11px] text-violet-700 font-semibold">+1 session FREE — save $300!</p>
+                    <p className="text-2xl font-black text-violet-800 leading-none">{packagePrice("rf-2").price}</p>
+                    <p className="text-[11px] text-violet-700 font-semibold">+1 session FREE — save {packagePrice("rf-2").savings}!</p>
                   </div>
                 </div>
               </div>
@@ -452,23 +433,23 @@ export function Services() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                   <div className="rounded-xl border border-border/50 bg-white px-4 py-3.5 flex flex-col gap-0.5 shadow-sm">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Single Session</p>
-                    <p className="text-2xl font-black text-primary leading-none">$350</p>
+                    <p className="text-2xl font-black text-primary leading-none">{servicePrice("facials-7")}</p>
                   </div>
                   <div className="rounded-xl border-2 border-sky-300 bg-sky-50/60 px-4 py-3.5 flex flex-col gap-0.5 shadow-sm relative overflow-hidden">
                     <span className="absolute top-2 right-2 text-[9px] font-extrabold uppercase tracking-wider bg-sky-500 text-white px-2 py-0.5 rounded-full">Best Value</span>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-sky-700">Series of 5</p>
-                    <p className="text-2xl font-black text-sky-700 leading-none">$1,500</p>
-                    <p className="text-[11px] text-sky-600 font-semibold">+1 session FREE — save $600!</p>
+                    <p className="text-2xl font-black text-sky-700 leading-none">{packagePrice("rf-3").price}</p>
+                    <p className="text-[11px] text-sky-600 font-semibold">+1 session FREE — save {packagePrice("rf-3").savings}!</p>
                   </div>
                   <div className="rounded-xl border-2 border-violet-300 bg-violet-50/60 px-4 py-3.5 flex flex-col gap-0.5 shadow-sm relative overflow-hidden">
                     <span className="absolute top-2 right-2 text-[9px] font-extrabold uppercase tracking-wider bg-violet-500 text-white px-2 py-0.5 rounded-full">Max Savings</span>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-violet-700">Series of 10</p>
-                    <p className="text-2xl font-black text-violet-700 leading-none">$2,950</p>
-                    <p className="text-[11px] text-violet-600 font-semibold">+1 session FREE — save $900!</p>
+                    <p className="text-2xl font-black text-violet-700 leading-none">{packagePrice("rf-4").price}</p>
+                    <p className="text-[11px] text-violet-600 font-semibold">+1 session FREE — save {packagePrice("rf-4").savings}!</p>
                   </div>
                 </div>
                 <a
-                  href="https://lss-spa-wellness-llc.square.site/"
+                  href={BOOKING_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold bg-sky-600 text-white shadow-md hover:bg-sky-700 transition-colors min-h-[48px]"
@@ -572,7 +553,7 @@ export function Services() {
 
                 <div className="mt-5 text-center lg:text-left">
                   <a
-                    href="https://lss-spa-wellness-llc.square.site/"
+                    href={BOOKING_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-block px-8 py-3.5 rounded-full font-bold text-sm tracking-widest uppercase bg-primary text-primary-foreground shadow-md hover:brightness-105 transition-all duration-200"

@@ -10,6 +10,7 @@ import NotFound from "@/pages/not-found";
 import { BackToTop } from "@/components/BackToTop";
 import AdminStats from "@/pages/AdminStats";
 import { usePageTracking } from "@/hooks/useAnalytics";
+import { PREVIEW_MODE } from "@/lib/content";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,7 +29,9 @@ function Router() {
       <Route path="/booking-confirmed" component={BookingConfirmed} />
       <Route path="/cryoskin-results" component={CryoskinResults} />
       <Route path="/menu" component={ServiceMenu} />
-      <Route path="/admin-stats" component={AdminStats} />
+      <Route path="/admin-stats">
+        {PREVIEW_MODE ? <p className="p-8">Visit statistics are available on the live site. This preview does not record visits or display customer information.</p> : <AdminStats />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
@@ -39,6 +42,11 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          {PREVIEW_MODE && (
+            <div role="status" className="bg-amber-100 px-4 py-3 text-center text-sm text-amber-950">
+              Website preview for Kim — coupon submissions are disabled. Booking and contact links open the real services.
+            </div>
+          )}
           <Router />
         </WouterRouter>
         <BackToTop />
