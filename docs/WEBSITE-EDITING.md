@@ -1,14 +1,17 @@
 # LSS Spa: free website editing
 
-The existing website is connected to five content forms in Pages CMS. Open https://app.pagescms.org/ after the account and GitHub connection are completed. No paid Pages CMS plan is needed for these forms or basic collaborator access.
+The existing website is connected to five content forms in Pages CMS. Open [the LSS Spa editor](https://app.pagescms.org/github/Jrmyster/LSS-Spa-Design/feat%2Ffree-content-editor) while signed into the authorized account. No paid Pages CMS plan is needed for these forms or basic collaborator access.
 
 ## Current setup
 
 - Repository: `Jrmyster/LSS-Spa-Design`.
 - Editor/test branch: `feat/free-content-editor`.
+- Pages CMS is connected to Jared's GitHub account with access to this repository. All five forms and the four promotion image files were verified in the editor on November 30, 2026.
+- A promotion visibility edit was saved through Pages CMS and then restored. GitHub commits `df5f884` and `738771a` confirm the two saves; the final content matches the original values. Content validation and the GitHub preview checks passed after the restore.
 - This branch starts from the latest version published through Replit, including the four promotions, contact buttons, mobile navigation improvements and removal of the Summer Special.
 - The live custom domain is still served by Replit. Saving to the test branch will not update that live site.
-- Cloudflare account connection and a deployed preview URL must be confirmed before calling the preview available.
+- Cloudflare is not connected and there is no deployed preview URL yet. Google sign-in returned "Unable to sign in. Try again or use your email and password." Manual sign-in is the next account step.
+- Kim has not been invited yet; first complete the hosted preview test described below.
 - A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
 
 ## Kim's routine edits
@@ -42,7 +45,7 @@ When updating an offer, review both the homepage and printable menu, plus relate
 
 ## Account connection
 
-Jared signs into Pages CMS with his GitHub account and enables its GitHub app for **only `LSS-Spa-Design`**. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. First test an edit and confirm the corresponding commit and preview build, then invite Kim from **Collaborators** using her confirmed email address. Do not invite her before the editing flow has been checked.
+Jared's Pages CMS sign-in and GitHub app connection are complete. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. The editor save and GitHub build checks have passed. Once the hosted preview also passes, invite Kim from **Collaborators** using her confirmed email address. Do not invite her before the editing flow has been checked.
 
 ## Cloudflare preview
 
