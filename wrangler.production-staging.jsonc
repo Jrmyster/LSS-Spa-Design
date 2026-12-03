@@ -1,0 +1,58 @@
+// Pre-cutover deployment: preserve dashboard Access settings and enforce sign-in for every request.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lss-spa-production",
+  "main": "artifacts/cloudflare-api/src/production-staged.mjs",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "build": {
+    "command": "pnpm -w run build:production"
+  },
+  "assets": {
+    "directory": "./artifacts/lss-spa/dist/public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lss-spa-production",
+      "database_id": "005ee16e-141d-462d-b7ff-20180c5c8ba4",
+      "migrations_dir": "artifacts/cloudflare-api/migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "CLAIM_LIMITER",
+      "namespace_id": "731101",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "EVENT_LIMITER",
+      "namespace_id": "731102",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "PUBLIC_WRITES_ENABLED": "false",
+    "EMAIL_ENABLED": "false",
+    "EMAIL_DAILY_LIMIT": "100",
+    "GIVEAWAY_ENABLED": "false",
+    "ENABLED_COUPONS": "REFER20",
+    "LSS_DEPLOYMENT_TARGET": "lss-production-staged-v1",
+    "EMAIL_PROVIDER": "resend",
+    "EMAIL_FROM": "hello@updates.lssspawellness.com"
+  },
+  "keep_vars": true,
+  "preview_urls": false
+}
