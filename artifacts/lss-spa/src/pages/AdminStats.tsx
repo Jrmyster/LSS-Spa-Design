@@ -11,7 +11,7 @@ import {
   EyeOff,
 } from "lucide-react";
 
-const ADMIN_PASSWORD = "lss2026";
+
 
 interface Stats {
   visits: number;
@@ -46,15 +46,19 @@ function PasswordGate({ onUnlock }: { onUnlock: () => void }) {
   const [error, setError] = useState(false);
   const [show, setShow] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (value === ADMIN_PASSWORD) {
-      onUnlock();
-    } else {
-      setError(true);
+    setError(false);
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: value }),
+      });
       setValue("");
-      setTimeout(() => setError(false), 2500);
-    }
+      if (!response.ok) { setError(true); return; }
+      onUnlock();
+    } catch { setError(true); }
   }
 
   return (
@@ -91,7 +95,7 @@ function PasswordGate({ onUnlock }: { onUnlock: () => void }) {
             </button>
           </div>
           {error && (
-            <p className="text-sm text-red-600 mb-3 font-medium">Incorrect password. Try again.</p>
+            <p className="text-sm text-red-600 mb-3 font-medium">Unable to sign in. Check your password or try again later.</p>
           )}
           <button
             type="submit"
@@ -121,6 +125,7 @@ export default function AdminStats() {
         fetch("/api/analytics/stats"),
         fetch("/api/coupons/claims"),
       ]);
+      if ([401, 503].includes(statsRes.status) || [401, 503].includes(claimsRes.status)) setUnlocked(false);
       if (!statsRes.ok || !claimsRes.ok) throw new Error("Failed");
       const statsData: Stats = await statsRes.json();
       const claimsData: { claims: CouponClaim[] } = await claimsRes.json();
@@ -133,6 +138,10 @@ export default function AdminStats() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetch("/api/admin/session", { credentials: "same-origin" }).then(r => { if (r.ok) setUnlocked(true); }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (unlocked) fetchAll();
@@ -355,13 +364,16 @@ export default function AdminStats() {
 
           <div className="px-6 py-3 border-t border-border bg-stone-50">
             <p className="text-xs text-muted-foreground">
-              Showing {claims.length} total claim{claims.length !== 1 ? "s" : ""} · Most recent first · Data stored locally
+              Showing {claims.length} total claim{claims.length !== 1 ? "s" : ""} · Most recent first · Data stored securely in the database
             </p>
           </div>
         </div>
 
         <p className="text-center text-xs text-muted-foreground pb-4">
-          This page is not linked in the navigation. &nbsp;·&nbsp; Admin password: lss2026
+          <button onClick={async () => {
+            await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" });
+            setUnlocked(false); setClaims([]); setStats(null);
+          }}>Sign out of the private dashboard</button>
         </p>
       </div>
     </div>
