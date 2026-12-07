@@ -1,20 +1,17 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import { pgTable, text, jsonb, integer, timestamp } from "drizzle-orm/pg-core";
 
-export {}
+// Match durableStore.ts so publishing preserves existing runtime tables.
+export const runtimeState = pgTable("lss_runtime_state", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+});
+export const adminSessions = pgTable("lss_admin_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  credentialVersion: text("credential_version").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+export const requestLimits = pgTable("lss_request_limits", {
+  key: text("key").primaryKey(),
+  attempts: integer("attempts").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
