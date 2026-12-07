@@ -12,7 +12,7 @@ const secret = randomBytes(32).toString('hex');
 const port = 19874;
 const base = `http://127.0.0.1:${port}`;
 let child;
-const env = { ...process.env, PGOPTIONS: `-c search_path=${schema}`, ADMIN_PASSWORD: password, SESSION_SECRET: secret, NODE_ENV: 'production', LOG_LEVEL: 'silent', PORT: String(port), EMAIL_USER: '', EMAIL_PASS: '' };
+const env = { ...process.env, PGOPTIONS: `-c search_path=${schema}`, ADMIN_PASSWORD: password, SESSION_SECRET: secret, NODE_ENV: 'production', LOG_LEVEL: 'silent', LEGACY_READ_ONLY: 'false', PORT: String(port), EMAIL_USER: '', EMAIL_PASS: '' };
 async function stop() { if (child && child.exitCode === null) { const stopped = new Promise(r => child.once('exit', r)); child.kill(); await stopped; } }
 async function start(overrides = {}) {
   child = spawn(process.execPath, ['artifacts/api-server/dist/index.mjs'], { env: { ...env, ...overrides }, stdio: 'ignore' });
@@ -59,6 +59,12 @@ try {
   check((await request('/admin/session', { cookie })).status, 401);
   for (let i = 0; i < 22; i++) await request('/admin/login', { body: { password: 'invalid' } });
   check((await request('/admin/login', { body: { password } })).status, 429);
+  await stop(); await start({ LEGACY_READ_ONLY: 'true' });
+  for (const p of ['/coupons/claim', '/giveaway/enter', '/analytics/visit', '/analytics/booking-click']) {
+    const response = await request(p, { method: 'POST' });
+    check(response.status, 503); check(response.headers.get('retry-after'), '300');
+  }
+  check((await request('/healthz')).status, 200);
   console.log(`PASS: ${count} security, concurrency and restart-persistence checks; no emails sent.`);
 } finally {
   await stop();
