@@ -1,4 +1,4 @@
-// Live deployment; writes stay disabled until the final legacy reconciliation.
+// Canonical live domain; alternate Worker hosts remain Access-protected.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lss-spa-production",
@@ -44,8 +44,8 @@
     }
   ],
   "vars": {
-    "PUBLIC_WRITES_ENABLED": "false",
-    "EMAIL_ENABLED": "false",
+    "PUBLIC_WRITES_ENABLED": "true",
+    "EMAIL_ENABLED": "true",
     "EMAIL_DAILY_LIMIT": "100",
     "GIVEAWAY_ENABLED": "false",
     "ENABLED_COUPONS": "REFER20",
@@ -56,5 +56,16 @@
     "ACCESS_TEAM_DOMAIN": "https://crimson-recipe-a845.cloudflareaccess.com"
   },
   "keep_vars": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "lssspawellness.com/*",
+      "zone_name": "lssspawellness.com"
+    }
+  ]
 }

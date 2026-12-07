@@ -1,7 +1,13 @@
 # LSS Spa production publishing
 
-The `production` branch is configured for Cloudflare Workers Builds. Before the public cutover, `lss-spa-production` uses `wrangler.production-staging.jsonc`: all requests require a verified Access identity; coupon writes, giveaways, and email are off. Replit remains the public host. The build checks content and referenced images before deploying. Leave preview builds disabled for this Worker.
+The `production` branch deploys automatically through Cloudflare Workers Builds using `wrangler.live.jsonc`. The build command validates promotion content and runs backend security tests. The deploy command builds the public frontend and deploys the Worker with the persistent production D1 database. Preview URLs remain disabled.
 
-Pages CMS on `production` exposes only promotions and their image folder. It does not expose booking destinations, customer records, rates, code, or login settings. Hosted Free collaborator invitations are repository-wide; existing preview branches have their own configurations and do not publish to the public site. Do not promise branch-specific access on Free.
+Only `lssspawellness.com` serves public pages. Alternate Worker hosts require Cloudflare Access on every request. Live admin pages and private APIs require verified Access JWTs; the Access application includes the live private paths and the existing Kim/Jared policy. Public submissions are rate limited. The giveaway remains closed. Resend delivery uses the transactional outbox, a 100-attempt daily limit, and five-minute retry schedule.
 
-Before switching the public hostname, reconcile the actual Replit runtime data against the D1 baseline, establish safe write freeze and rollback, verify the production admin Access policy and transport, and validate booking and contact flows. Keep DNS email records and the Replit deployment intact. See BACKEND-MIGRATION.md. Never put runtime exports or credentials in Git.
+Pages CMS on `production` exposes promotions and their image folder. It does not expose booking destinations, customer records, rates, code, or login settings. Hosted Free collaborator invitations are repository-wide; other branches do not publish to the live Worker. Do not promise branch-specific access on Free. Each editor must sign in with their own invited account.
+
+## Legacy preservation and rollback
+
+Keep the Replit deployment and its PostgreSQL database. `LEGACY_READ_ONLY=true` blocks the four public write endpoints while leaving public pages and booking links available. The runtime tables are declared in `lib/db/src/schema/index.ts` and must exist in the development schema so Replit's publisher does not propose deleting them. Never approve a migration that drops those production tables.
+
+The Cloudflare route is limited to `lssspawellness.com/*`; the Replit origin A record and email DNS records are retained. Before rollback, freeze Cloudflare writes and delivery, privately export and reconcile any new customer records, then remove the Worker route and re-enable Replit writes deliberately. Do not simply restore an old database snapshot or re-enable two writers. Never commit runtime exports or credentials.
