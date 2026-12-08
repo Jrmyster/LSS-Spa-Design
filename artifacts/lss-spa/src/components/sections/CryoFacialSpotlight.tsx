@@ -1,3 +1,5 @@
+import { packagePrice } from "@/lib/content";
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import { CheckCircle2, Snowflake, Info } from "lucide-react";
 
@@ -165,7 +167,7 @@ export function CryoFacialSpotlight() {
 
             {/* CTA */}
             <a
-              href="https://lss-spa-wellness-llc.square.site/"
+              href={BOOKING_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 text-sm font-bold text-white shadow-lg shadow-amber-300/50 hover:shadow-xl hover:shadow-amber-300/70 transition-all duration-200 min-h-[52px]"
@@ -264,8 +266,8 @@ export function CryoFacialSpotlight() {
                   Popular
                 </span>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Series of 5</p>
-                <p className="text-3xl font-black text-amber-700 leading-none">$1,000</p>
-                <p className="text-xs text-amber-600 font-semibold">+1 session FREE — save $200!</p>
+                <p className="text-3xl font-black text-amber-700 leading-none">{packagePrice("cryo-1").price}</p>
+                <p className="text-xs text-amber-600 font-semibold">+1 session FREE — save {packagePrice("cryo-1").savings}!</p>
               </div>
 
               {/* Series of 10 */}
@@ -274,13 +276,13 @@ export function CryoFacialSpotlight() {
                   Best Value
                 </span>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-orange-700">Series of 10</p>
-                <p className="text-3xl font-black text-orange-700 leading-none">$1,900</p>
-                <p className="text-xs text-orange-600 font-semibold">+1 session FREE — save $300!</p>
+                <p className="text-3xl font-black text-orange-700 leading-none">{packagePrice("cryo-2").price}</p>
+                <p className="text-xs text-orange-600 font-semibold">+1 session FREE — save {packagePrice("cryo-2").savings}!</p>
               </div>
             </div>
 
             <a
-              href="https://lss-spa-wellness-llc.square.site/"
+              href={BOOKING_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 text-sm font-bold text-white shadow-lg shadow-amber-300/50 hover:shadow-xl transition-all duration-200 min-h-[52px]"
