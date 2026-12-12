@@ -47,3 +47,18 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Local Worker state, credentials and private migration exports
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+private-migration/
+**/private-migration/
+
+# Temporary, credential-free GitHub deployment configuration
+.wrangler.backend-ci.json
+
+.wrangler.production-ci.json
