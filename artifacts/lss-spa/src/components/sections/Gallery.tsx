@@ -1,3 +1,4 @@
+import { BOOKING_URL, PHONE_URL, PHONE_DISPLAY } from "@/lib/content";
 import { motion } from "framer-motion";
 
 const BASE = import.meta.env.BASE_URL;
@@ -270,7 +271,7 @@ export function Gallery() {
           <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
             Ready to experience the difference?{" "}
             <a
-              href="https://lss-spa-wellness-llc.square.site/"
+              href={BOOKING_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-secondary font-semibold underline underline-offset-2 hover:text-secondary/80"
@@ -279,10 +280,10 @@ export function Gallery() {
             </a>{" "}
             or{" "}
             <a
-              href="tel:+18339245620"
+              href={PHONE_URL}
               className="text-secondary underline underline-offset-2 hover:text-secondary/80"
             >
-              call (833) 924-5620
+              call {PHONE_DISPLAY}
             </a>
             .
           </p>

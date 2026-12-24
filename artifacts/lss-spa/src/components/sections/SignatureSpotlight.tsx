@@ -1,3 +1,4 @@
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import { Star, CheckCircle2, ArrowRight } from "lucide-react";
 
@@ -125,7 +126,7 @@ function SpotlightCard({ item, index }: { item: SpotlightItem; index: number }) 
       {/* CTA */}
       <div>
         <a
-          href="https://lss-spa-wellness-llc.square.site/"
+          href={BOOKING_URL}
           target="_blank"
           rel="noopener noreferrer"
           className={`w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 text-sm font-bold shadow-lg transition-all duration-200 min-h-[52px] group ${

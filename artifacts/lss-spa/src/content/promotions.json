@@ -1,0 +1,26 @@
+{
+  "heading": "Promotions",
+  "items": [
+    {
+      "id": "gift-certificates",
+      "enabled": true,
+      "title": "Gift certificates",
+      "image": "/images/promotions/gift-certificates.jpg",
+      "alt": "Gift certificates available. Inquire at your next appointment."
+    },
+    {
+      "id": "image-vital-c",
+      "enabled": true,
+      "title": "IMAGE Vital C promotion",
+      "image": "/images/promotions/image-vital-c.webp",
+      "alt": "Purchase $150 in IMAGE Vital C products and receive the pictured velvet tote."
+    },
+    {
+      "id": "clarity-gifts",
+      "enabled": true,
+      "title": "Clarity product gifts",
+      "image": "/images/promotions/clarity-gifts.webp",
+      "alt": "Clarity promotion: purchase $100 or $200 in products and get the corresponding gifts pictured."
+    }
+  ]
+}

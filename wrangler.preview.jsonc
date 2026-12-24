@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lss-spa-design",
+  "main": "cloudflare/preview-worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "build": { "command": "pnpm run build:editor-preview" },
+  "assets": {
+    "directory": "./artifacts/lss-spa/dist/public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  }
+}

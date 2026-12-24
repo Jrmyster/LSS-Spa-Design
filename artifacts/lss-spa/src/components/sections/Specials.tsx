@@ -1,3 +1,4 @@
+import { BOOKING_URL, PHONE_URL, PHONE_DISPLAY } from "@/lib/content";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone, Gift, Users, Share2, MessageSquare, Sparkles } from "lucide-react";
@@ -8,7 +9,7 @@ const SMS_BODY = encodeURIComponent(
   "Hey! I've been going to LSS Spa & Wellness and love my results. If you book a session and mention my name, we both get $20 off! Check them out here: https://www.google.com/search?q=lssspawellness.com"
 );
 const SMS_URL = `sms:?body=${SMS_BODY}`;
-const SITE_URL = "https://lss-spa-wellness-llc.square.site/";
+const SITE_URL = BOOKING_URL;
 
 function SunflowerDivider() {
   return (
@@ -205,12 +206,12 @@ export function Specials() {
                 imgClass="w-24 h-24 object-cover rounded-xl border-2 border-amber-300 shadow"
               />
               <div className="hidden sm:block w-px h-16 bg-amber-200" />
-              <a href="tel:+18339245620" className="flex flex-col items-center gap-1 group">
+              <a href={PHONE_URL} className="flex flex-col items-center gap-1 group">
                 <div className="w-12 h-12 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center group-hover:bg-sky-200 transition-colors">
                   <Phone className="w-5 h-5 text-sky-600" />
                 </div>
                 <p className="font-bold text-lg text-foreground group-hover:text-sky-700 transition-colors">
-                  833-924-5620
+                  {PHONE_DISPLAY}
                 </p>
                 <p className="text-[11px] text-muted-foreground">Call or Text</p>
               </a>

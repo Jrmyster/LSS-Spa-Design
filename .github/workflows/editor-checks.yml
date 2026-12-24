@@ -1,0 +1,36 @@
+name: Check website editing and preview
+
+on:
+  push:
+    branches: [feat/free-content-editor]
+  pull_request:
+    paths:
+      - .pages.yml
+      - artifacts/lss-spa/**
+      - scripts/*content*
+      - cloudflare/**
+      - wrangler.preview.jsonc
+      - pnpm-lock.yaml
+      - .github/workflows/editor-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:content
+      - run: node --test scripts/site-content.test.mjs
+      - run: pnpm run typecheck:libs
+      - run: pnpm --filter @workspace/lss-spa run typecheck
+      - run: pnpm run build:editor-preview
+        env:
+          BASE_PATH: /

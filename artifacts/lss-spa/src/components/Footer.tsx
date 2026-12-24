@@ -1,3 +1,4 @@
+import { BOOKING_URL, PHONE_URL, EMAIL_URL, PHONE_DISPLAY, business, hoursForDisplay, HAS_PROMOTIONS } from "@/lib/content";
 import { MapPin, Phone, Mail, Navigation, FileText, Clock } from "lucide-react";
 import { Link } from "wouter";
 import { QRCodeLightbox } from "@/components/QRCodeLightbox";
@@ -61,14 +62,14 @@ export function Footer() {
             <h4 className="text-white font-semibold text-base mb-4 uppercase tracking-wider">Quick Links</h4>
             <ul className="space-y-2 text-sm text-white/60">
               <li><a href={`${import.meta.env.BASE_URL}#home`} className="hover:text-primary transition-colors">Home</a></li>
-              <li><a href={`${import.meta.env.BASE_URL}#promotions`} className="hover:text-primary transition-colors">Promotions</a></li>
+              {HAS_PROMOTIONS && <li><a href={`${import.meta.env.BASE_URL}#promotions`} className="hover:text-primary transition-colors">Promotions</a></li>}
               <li><a href={`${import.meta.env.BASE_URL}#services`} className="hover:text-primary transition-colors">Services</a></li>
               <li><a href={`${import.meta.env.BASE_URL}#about`} className="hover:text-primary transition-colors">About Kim</a></li>
               <li><a href={`${import.meta.env.BASE_URL}#transformation-gallery`} className="hover:text-primary transition-colors">Gallery</a></li>
               <li><a href={`${import.meta.env.BASE_URL}#contact`} className="hover:text-primary transition-colors">Contact</a></li>
               <li>
                 <a
-                  href="https://lss-spa-wellness-llc.square.site/"
+                  href={BOOKING_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-primary transition-colors"
@@ -102,14 +103,14 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3 justify-center md:justify-start">
                 <Phone className="w-4 h-4 text-primary shrink-0" />
-                <a href="tel:+18339245620" className="hover:text-primary transition-colors">
-                  (833) 924-5620
+                <a href={PHONE_URL} className="hover:text-primary transition-colors">
+                  {PHONE_DISPLAY}
                 </a>
               </li>
               <li className="flex items-center gap-3 justify-center md:justify-start">
                 <Mail className="w-4 h-4 text-primary shrink-0" />
-                <a href="mailto:lsswellness73@icloud.com" className="hover:text-primary transition-colors break-all">
-                  lsswellness73@icloud.com
+                <a href={EMAIL_URL} className="hover:text-primary transition-colors break-all">
+                  {business.email}
                 </a>
               </li>
               <li className="flex items-center gap-3 justify-center md:justify-start">
@@ -137,15 +138,7 @@ export function Footer() {
             </div>
             <table className="w-full text-sm text-white/70 border-collapse">
               <tbody>
-                {[
-                  { day: "Tuesday", hours: "2:00 pm – 8:00 pm" },
-                  { day: "Wednesday", hours: "2:00 pm – 8:00 pm" },
-                  { day: "Thursday", hours: "2:00 pm – 8:00 pm" },
-                  { day: "Friday", hours: "Closed" },
-                  { day: "Saturday", hours: "11:00 am – 6:00 pm" },
-                  { day: "Sunday", hours: "1:00 pm – 6:00 pm" },
-                  { day: "Monday", hours: "Closed" },
-                ].map(({ day, hours }) => (
+                {hoursForDisplay(true).map(({ day, time: hours }) => (
                   <tr key={day} className="border-b border-white/[0.07] last:border-0">
                     <td className="py-2 pr-6 font-medium text-white/90 w-32">{day}</td>
                     <td className={`py-2 ${hours === "Closed" ? "text-white/40 italic" : "text-white/70"}`}>
@@ -180,7 +173,7 @@ export function Footer() {
                 Use your phone's camera to scan this code and book your appointment instantly from your mobile device.
               </p>
               <a
-                href="https://lss-spa-wellness-llc.square.site/"
+                href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block mt-3 text-xs text-primary/80 hover:text-primary underline underline-offset-2 transition-colors"

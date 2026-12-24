@@ -1,3 +1,4 @@
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { ClipboardList, BedDouble, Sparkles, ArrowRight } from "lucide-react";
@@ -124,7 +125,7 @@ export function FirstVisit() {
           className="text-center"
         >
           <a
-            href="https://lss-spa-wellness-llc.square.site/"
+            href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-3 bg-foreground text-white font-bold text-sm md:text-base uppercase tracking-widest px-10 py-4 rounded-full shadow-lg hover:bg-foreground/85 hover:shadow-xl transition-all duration-300"

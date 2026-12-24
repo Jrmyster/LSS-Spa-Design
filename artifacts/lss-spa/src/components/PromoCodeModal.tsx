@@ -1,8 +1,9 @@
+import { BOOKING_URL } from "@/lib/content";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle2, ArrowRight, Tag, AlertCircle } from "lucide-react";
 
-const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
+
 const VALID_CODE = "GLOW10";
 
 type Step = "input" | "success" | "invalid";
