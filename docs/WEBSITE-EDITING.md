@@ -13,8 +13,9 @@ The existing website is connected to five content forms in Pages CMS. Open [the 
 - Cloudflare Worker `lss-spa-design` uses branch `feat/free-content-editor`, the preview commands below and root `/`, with its public `workers.dev` address enabled. The original `main`/pnpm 9 build failed with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`; the corrected branch pins pnpm 10.34.9 and has now deployed successfully.
 - The restored-content deployment was Cloudflare build `44111fa7-73d4-46ca-8f3a-1aa04692c9c3`, version `1d4b9750-5888-47c5-a614-c9a7d9c1bd42`. The homepage, printable menu and four promotion images returned HTTP 200. Browser checks confirmed the promotion artwork, real Square booking page and correct phone, text and email destinations. Preview HTML contains no Google tag, and both HTML and response headers specify `noindex, nofollow`; preview coupon/statistics API requests return the intended 503 response, and coupon form fields are disabled.
 - This branch pins pnpm 10.34.9 and has passed frozen-lockfile installation, content checks, TypeScript checks and the preview build. A passing GitHub check alone does not establish that Cloudflare deployed successfully.
-- Kim's Pages CMS invitation was sent with Jared's approval on November 30, 2026. The Collaborators screen shows **Invitation pending**. Invitations expire after 24 hours; Kim still needs to accept it and check an edit from her own account.
-- A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features.
+- Kim's Pages CMS invitation was sent with Jared's approval on November 30, 2026. On December 1, 2026, the Collaborators screen confirmed **Kim Collins — kcfit7@gmail.com — Active**. Acceptance is verified; a save from Kim’s own session remains unverified.
+- A production migration is a separate step: the current coupon API, email notifications and internal statistics require a replacement backend. The preview deliberately disables these features. The isolated implementation and transfer plan are in [BACKEND-MIGRATION.md](BACKEND-MIGRATION.md) on `feat/cloudflare-backend`; its private deployment and two approved Resend delivery checks have passed, including Kim's confirmed receipt. The historical data baseline is now imported and verified in the separate production database. Final cutover data checks and production publishing are still pending.
+- The backend branch also prepares a separate production configuration and checks its real asset paths, public indexing/Google tag, protected private routes and disabled collection using local storage. This preparation does not make Kim's edits live. A production branch, authenticated account setup, verified transfer and approved domain switch are still required.
 
 ## Kim's routine edits
 
@@ -35,12 +36,12 @@ Services and package lists currently edit existing entries. Adding a new service
 
 These discrepancies existed before this editing setup. Both versions have been preserved; no price was chosen on Kim's behalf.
 
-| Item | Homepage | Printable menu |
-| --- | --- | --- |
-| NuFACE Micro Current add-on / total | $30 / $110 | $20 / $100 |
-| Pro Pen add-on / total | $120 / $200 | $100 / $180 |
-| Cold Hammer add-on / total | $50 / $130 | $30 / $110 |
-| Chemical Peel add-on / total | $65 / $145 | $50 / $130 |
+| Item                                        | Homepage      | Printable menu  |
+| ------------------------------------------- | ------------- | --------------- |
+| NuFACE Micro Current add-on / total         | $30 / $110    | $20 / $100      |
+| Pro Pen add-on / total                      | $120 / $200   | $100 / $180     |
+| Cold Hammer add-on / total                  | $50 / $130    | $30 / $110      |
+| Chemical Peel add-on / total                | $65 / $145    | $50 / $130      |
 | Cryo body series of 10 / advertised savings | $2,950 / $900 | $2,750 / $1,100 |
 
 When updating an offer, review both the homepage and printable menu, plus related totals and savings. Uploaded promotional graphics can also contain prices.
@@ -53,7 +54,7 @@ Desktop rendering and the narrow navigation controls were checked in the hosted 
 
 ## Account connection
 
-Jared's Pages CMS sign-in and GitHub app connection are complete. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. The editor save, GitHub checks, automatic Cloudflare deployment and public preview checks have passed. Kim's invitation is pending acceptance. She should follow her invitation and sign in with the email address that received it; she does not need Jared's ChatGPT or GitHub account.
+Jared's Pages CMS sign-in and GitHub app connection are complete. Open this repository on `feat/free-content-editor`; `.pages.yml` supplies the forms. The editor save, GitHub checks, automatic Cloudflare deployment and public preview checks have passed. Kim’s invitation is accepted and her collaborator status is Active (verified December 1, 2026). She should follow her invitation and sign in with the email address that received it; she does not need Jared's ChatGPT or GitHub account.
 
 Basic collaborator access covers the content and media exposed by `.pages.yml` in this repository. It does not grant configuration or collaborator-management access. Free collaborator access is not restricted to one branch, so use the editor/test branch while reviewing the setup. Branch-specific roles require the hosted Pro plan; no paid plan was enabled. See the [Pages CMS collaborator guide](https://pagescms.org/docs/guides/collaborators/).
 

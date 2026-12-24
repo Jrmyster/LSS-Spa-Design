@@ -1,0 +1,254 @@
+name: Check Cloudflare backend migration
+
+on:
+  push:
+    branches: [feat/cloudflare-backend]
+  pull_request:
+    paths:
+      - artifacts/cloudflare-api/**
+      - artifacts/lss-spa/src/pages/AdminStats.tsx
+      - artifacts/lss-spa/src/App.tsx
+      - artifacts/lss-spa/src/lib/content.ts
+      - artifacts/lss-spa/vite.config.ts
+      - "**/package.json"
+      - scripts/*backend*.mjs
+      - wrangler.backend.jsonc
+      - wrangler.jsonc
+      - wrangler.production.jsonc
+      - pnpm-lock.yaml
+      - .github/workflows/backend-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  connect-production:
+    name: Connect the protected production deployment
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[production-connect]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: lss-spa-production-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test artifacts/cloudflare-api/test/production-connection.test.mjs
+      - run: pnpm run build:production
+      - name: Deploy with private sign-in and disabled submissions and email
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+          LSS_RESEND_API_KEY: ${{ secrets.LSS_RESEND_API_KEY }}
+        run: node artifacts/cloudflare-api/scripts/connect-production.mjs
+
+  migrate-production-data:
+    name: Preserve and verify the production data baseline
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[data-migration]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lss-spa-production-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Test reconciliation and import boundaries without credentials
+        run: node --test artifacts/cloudflare-api/test/production-data.test.mjs
+      - name: Import all available historical records into a separate unbound D1 database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migrate-production-data.mjs
+
+  migration-readiness:
+    name: Read-only admin, email and data checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Verify aggregate checks before providing credentials
+        run: node --test artifacts/cloudflare-api/test/migration-readiness.test.mjs
+      - name: Inspect configuration and aggregate counts without changing resources
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:backend
+      - run: pnpm run check:content
+      - run: node --test scripts/site-content.test.mjs
+      - name: Build the spa and API without Replit variables
+        run: env -u PORT -u BASE_PATH -u REPL_ID pnpm run build
+      - name: Validate the default editor preview Worker
+        run: pnpm --filter @workspace/cloudflare-api exec wrangler --cwd ../.. deploy --dry-run
+      - run: pnpm run deploy:backend-preview --dry-run
+      - run: pnpm run test:backend-runtime
+      - name: Verify the disabled connection bootstrap in the real Worker runtime
+        run: pnpm --filter @workspace/cloudflare-api exec node test/preview-bootstrap-smoke.mjs
+      - name: Validate the prepared production target without publishing
+        run: pnpm run check:production
+        env:
+          BASE_PATH: /LSS-Spa-Design/
+
+  connect-preview:
+    name: Configure private preview sign-in and sender
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-setup]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: lss-spa-backend-preview
+      cancel-in-progress: false
+    steps:
+      - name: Require the encrypted Cloudflare token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo '::error::Connection pending: add CLOUDFLARE_API_TOKEN at https://github.com/Jrmyster/LSS-Spa-Design/settings/secrets/actions, then re-run this failed job. Never put the token in code, logs, or chat.'
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Verify setup restrictions before providing credentials
+        run: node --test artifacts/cloudflare-api/test/preview-setup.test.mjs
+      - name: Configure the existing private preview without enabling writes or email
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+          LSS_EMAIL_PASS: ${{ secrets.LSS_EMAIL_PASS }}
+        run: node artifacts/cloudflare-api/scripts/preview-setup.mjs
+      - name: Report final configuration and counts
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
+
+  configure-preview-resend:
+    name: Configure Resend on the disabled private preview
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-resend-setup]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lss-spa-backend-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify sender-setup restrictions without credentials
+        run: node --test artifacts/cloudflare-api/test/preview-resend-setup.test.mjs
+      - name: Transfer the encrypted sending key without activating email
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+          LSS_RESEND_API_KEY: ${{ secrets.LSS_RESEND_API_KEY }}
+        run: node artifacts/cloudflare-api/scripts/preview-resend-setup.mjs
+      - name: Report configuration and unchanged aggregate counts
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
+
+  test-preview-email:
+    name: Bounded private preview email test
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-email-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: lss-spa-backend-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Verify email-test boundaries without credentials
+        run: node --test artifacts/cloudflare-api/test/preview-email-check.test.mjs
+      - name: Allow one private browser test and restore disabled state
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/preview-email-check.mjs
+      - name: Ensure preview sending and writes are disabled
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/preview-email-check.mjs --disable
+      - name: Report final configuration and aggregate counts
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/migration-readiness.mjs
+
+  update-private-preview:
+    name: Update the protected backend preview
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-backend' && github.repository == 'Jrmyster/LSS-Spa-Design' && contains(github.event.head_commit.message, '[preview-update]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: lss-spa-backend-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:backend
+      - run: pnpm run build:backend-preview
+      - name: Update only the disabled private preview, preserving its data and secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47ca22160e0b6b6e04a019a37c5b012b
+        run: node artifacts/cloudflare-api/scripts/preview-update.mjs

@@ -10,6 +10,7 @@ on:
       - scripts/*content*
       - cloudflare/**
       - wrangler.preview.jsonc
+      - wrangler.jsonc
       - pnpm-lock.yaml
       - .github/workflows/editor-checks.yml
 
