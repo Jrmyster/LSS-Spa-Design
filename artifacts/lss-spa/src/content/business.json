@@ -9,6 +9,12 @@
   "venue": "Peace Yoga Studio & Wellness Center",
   "hours": [
     {
+      "day": "Monday",
+      "closed": true,
+      "opens": "",
+      "closes": ""
+    },
+    {
       "day": "Tuesday",
       "closed": false,
       "opens": "14:00",
@@ -43,12 +49,6 @@
       "closed": false,
       "opens": "13:00",
       "closes": "18:00"
-    },
-    {
-      "day": "Monday",
-      "closed": true,
-      "opens": "",
-      "closes": ""
     }
   ]
 }
