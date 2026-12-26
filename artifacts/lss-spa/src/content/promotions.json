@@ -9,13 +9,6 @@
       "alt": "Gift certificates available. Inquire at your next appointment."
     },
     {
-      "id": "review-discount",
-      "enabled": true,
-      "title": "Review discount",
-      "image": "/images/promotions/review-discount.webp",
-      "alt": "Share Your Experience & Save! $25 off. Submit a review and get $25 off your next service."
-    },
-    {
       "id": "image-vital-c",
       "enabled": true,
       "title": "IMAGE Vital C promotion",
