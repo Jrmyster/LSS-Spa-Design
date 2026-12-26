@@ -1,7 +1,8 @@
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import { CalendarCheck } from "lucide-react";
 
-const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
+
 
 export function SpringSaleHero() {
   return (

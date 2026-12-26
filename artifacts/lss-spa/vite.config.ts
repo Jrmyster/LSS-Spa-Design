@@ -3,8 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { editableContentPlugin } from "./vite.content";
 
-const rawPort = process.env.PORT;
+const rawPort = process.env.PORT || "4173";
 
 if (!rawPort) {
   throw new Error(
@@ -18,7 +19,7 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
+const basePath = process.env.BASE_PATH || "/";
 
 if (!basePath) {
   throw new Error(
@@ -26,11 +27,12 @@ if (!basePath) {
   );
 }
 
-export default defineConfig({
-  base: process.env.GITHUB_ACTIONS
+export default defineConfig(async ({ mode }) => ({
+  base: process.env.GITHUB_ACTIONS && mode !== "editor-preview"
     ? "/LSS-Spa-Design/"
     : basePath,
   plugins: [
+    editableContentPlugin(mode === "editor-preview"),
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
@@ -48,6 +50,9 @@ export default defineConfig({
         ]
       : []),
   ],
+  define: {
+    "import.meta.env.VITE_SITE_PREVIEW": JSON.stringify(mode === "editor-preview" ? "true" : "false"),
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
@@ -74,4 +79,4 @@ export default defineConfig({
     host: "0.0.0.0",
     allowedHosts: true,
   },
-});
+}));

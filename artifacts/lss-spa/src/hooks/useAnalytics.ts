@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-
-const BOOKING_URL = "lss-spa-wellness-llc.square.site";
+import { BOOKING_URL, PREVIEW_MODE } from "@/lib/content";
 
 async function post(path: string) {
   try {
@@ -13,11 +12,12 @@ async function post(path: string) {
 /** Call once at app mount to count the page visit. */
 export function usePageTracking() {
   useEffect(() => {
+    if (PREVIEW_MODE) return;
     post("/analytics/visit");
 
     function handleClick(e: MouseEvent) {
       const target = (e.target as HTMLElement).closest("a");
-      if (target?.href?.includes(BOOKING_URL)) {
+      if (target?.href?.startsWith(BOOKING_URL)) {
         post("/analytics/booking-click");
       }
     }

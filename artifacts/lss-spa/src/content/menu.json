@@ -1,0 +1,139 @@
+{
+  "signature": [
+    {
+      "name": "Classic Facial",
+      "description": "Includes signature mask & aroma therapy. A foundational corrective facial for all skin types.",
+      "price": "$80.00",
+      "id": "signature-1"
+    },
+    {
+      "name": "Hydra Facial",
+      "description": "Infuses with beneficial comfort & hydration for lasting results.",
+      "price": "$100.00",
+      "id": "signature-2"
+    },
+    {
+      "name": "Cryo Facial With Coupler",
+      "description": "Lifts, Tones, Brightens & Firms. Addresses signs of aging.",
+      "price": "$200.00",
+      "tag": "Specialty",
+      "id": "signature-3"
+    },
+    {
+      "name": "Cryo Facial Upgrade",
+      "description": "Cryo facial upgrade to any Signature Facial. Brightens, tones & firms. Takes years off appearance of your skin.",
+      "price": "$175.00",
+      "id": "signature-4"
+    },
+    {
+      "name": "Cryo Facial 10 Min Add On",
+      "description": "Upgrade to any Classic Facial. Lifts, brightens & tones. Instantly refreshes — leaving you ready for your special event.",
+      "price": "$80.00",
+      "id": "signature-5"
+    }
+  ],
+  "sculpting": [
+    {
+      "name": "Cryo Shape or Tone (Body)",
+      "description": "Lose inches or tighten & tone your body. Permanent fat cell destruction with no surgery or downtime.",
+      "price": "$350.00",
+      "tag": "Specialty",
+      "id": "sculpting-1"
+    }
+  ],
+  "addons": [
+    {
+      "name": "Diamond Glow™",
+      "description": "Classic facial with DG upgrade. Exfoliates, infuses & extracts.",
+      "price": "$130.00",
+      "total": "$210.00",
+      "id": "addons-1"
+    },
+    {
+      "name": "LED Light Therapy",
+      "description": "Addresses Aging, Hyperpigmentation, Acne, or Sensitive Skin.",
+      "price": "$50.00",
+      "total": "$130.00",
+      "id": "addons-2"
+    },
+    {
+      "name": "NuFACE® Micro Current",
+      "description": "Lifts & firms.",
+      "price": "$20.00",
+      "total": "$100.00",
+      "id": "addons-3"
+    },
+    {
+      "name": "NuFACE® Fix",
+      "description": "Targets smaller areas like eyes & mouth.",
+      "price": "$20.00",
+      "total": "$100.00",
+      "id": "addons-4"
+    },
+    {
+      "name": "Pro Pen",
+      "description": "Intense Resurfacing. Addresses aging & acne scars.",
+      "price": "$100.00",
+      "total": "$180.00",
+      "id": "addons-5"
+    },
+    {
+      "name": "Cold Hammer",
+      "description": "Soothes & Calms.",
+      "price": "$30.00",
+      "total": "$110.00",
+      "id": "addons-6"
+    },
+    {
+      "name": "Chemical Peel",
+      "description": "Intense exfoliation. Ideal for sun-damaged skin, acne & fine lines & wrinkles.",
+      "price": "$50.00",
+      "total": "$130.00",
+      "id": "addons-7"
+    }
+  ],
+  "packages": [
+    {
+      "service": "Classic Facial",
+      "deal": "Buy 5, Get 1 FREE",
+      "price": "$400",
+      "savings": "$80",
+      "id": "packages-1"
+    },
+    {
+      "service": "LED Light Therapy",
+      "deal": "Buy 5, Get 1 FREE",
+      "price": "$250",
+      "savings": "$50",
+      "id": "packages-2"
+    },
+    {
+      "service": "Diamond Glow™",
+      "deal": "Buy 5, Get 1 FREE",
+      "price": "$650",
+      "savings": "$130",
+      "id": "packages-3"
+    },
+    {
+      "service": "Cryo Facial with Coupler",
+      "deal": "Buy 5, Get 1 FREE",
+      "price": "$1,000",
+      "savings": "$200",
+      "id": "packages-4"
+    },
+    {
+      "service": "Cryo Shape or Tone — Series of 5",
+      "deal": "Get 1 additional service FREE",
+      "price": "$1,500",
+      "savings": "$600",
+      "id": "packages-5"
+    },
+    {
+      "service": "Cryo Shape or Tone — Series of 10",
+      "deal": "Get 1 additional treatment FREE",
+      "price": "$2,750",
+      "savings": "$1,100",
+      "id": "packages-6"
+    }
+  ]
+}

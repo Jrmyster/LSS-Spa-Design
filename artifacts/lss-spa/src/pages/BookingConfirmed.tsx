@@ -1,3 +1,4 @@
+import { PHONE_URL, PHONE_DISPLAY } from "@/lib/content";
 import { motion } from "framer-motion";
 import { CheckCircle2, MapPin, Clock, Snowflake, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
@@ -136,8 +137,8 @@ export default function BookingConfirmed() {
             className="mt-6 text-xs text-muted-foreground"
           >
             Questions? Call or text us at{" "}
-            <a href="tel:+18339245620" className="text-secondary underline underline-offset-2 font-semibold">
-              (833) 924-5620
+            <a href={PHONE_URL} className="text-secondary underline underline-offset-2 font-semibold">
+              {PHONE_DISPLAY}
             </a>
           </motion.p>
         </div>

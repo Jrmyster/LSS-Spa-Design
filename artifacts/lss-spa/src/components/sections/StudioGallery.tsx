@@ -1,3 +1,4 @@
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 
 interface GalleryPhoto {
@@ -219,7 +220,7 @@ export function StudioGallery() {
             Private sessions available by appointment. Experience the LSS difference in person.
           </p>
           <a
-            href="https://lss-spa-wellness-llc.square.site/"
+            href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="

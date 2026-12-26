@@ -1,3 +1,4 @@
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 
@@ -166,7 +167,7 @@ function ResultCard({ card, index }: { card: ResultCard; index: number }) {
 
         {/* CTA */}
         <a
-          href="https://lss-spa-wellness-llc.square.site/"
+          href={BOOKING_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 w-full rounded-xl py-3 px-4 text-sm font-bold border-2 border-amber-400 text-amber-700 bg-amber-50 hover:bg-amber-400 hover:text-white hover:border-amber-400 transition-all duration-200 group"
@@ -265,7 +266,7 @@ function FeaturedResultCard({ card, index }: { card: ResultCard; index: number }
         </ul>
 
         <a
-          href="https://lss-spa-wellness-llc.square.site/"
+          href={BOOKING_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl py-3 px-6 text-sm font-bold border-2 border-amber-400 text-amber-700 bg-amber-50 hover:bg-amber-400 hover:text-white transition-all duration-200 min-h-[48px] group"
@@ -348,7 +349,7 @@ export function CryoskinShowcase({ showHeader = true }: CryoskinShowcaseProps) {
           className="mt-12 text-center"
         >
           <a
-            href="https://lss-spa-wellness-llc.square.site/"
+            href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full px-8 py-3.5 font-bold text-sm border-2 border-foreground text-foreground hover:bg-foreground hover:text-white transition-colors shadow-sm"

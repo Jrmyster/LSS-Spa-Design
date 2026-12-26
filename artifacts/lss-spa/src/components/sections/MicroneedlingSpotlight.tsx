@@ -1,7 +1,9 @@
+import { servicePrice } from "@/lib/content";
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import { CalendarCheck, Zap, Star, Clock, AlertCircle } from "lucide-react";
 
-const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
+
 
 const HOW_IT_WORKS = [
   {
@@ -96,7 +98,7 @@ export function MicroneedlingSpotlight() {
           >
             <div className="flex items-baseline gap-4 mb-4">
               <h2 className="text-4xl md:text-5xl font-display text-foreground leading-tight">Microneedling</h2>
-              <span className="text-2xl font-black text-primary">$375</span>
+              <span className="text-2xl font-black text-primary">{servicePrice("facials-4")}</span>
             </div>
             <p className="text-base text-muted-foreground leading-relaxed">
               Microneedling is a minimally invasive cosmetic procedure that uses fine needles to create controlled micro-injuries in the skin. This process triggers the body's natural healing response, boosting collagen and elastin production to smooth out wrinkles, reduce acne scars, and improve overall texture.
@@ -214,7 +216,7 @@ export function MicroneedlingSpotlight() {
             className="inline-flex items-center gap-2.5 bg-secondary text-white font-extrabold text-base px-10 py-4 rounded-full shadow-xl hover:bg-secondary/90 transition-colors min-h-[52px] tracking-wide"
           >
             <CalendarCheck className="w-5 h-5" />
-            Book Microneedling — $375
+            Book Microneedling — {servicePrice("facials-4")}
           </a>
           <p className="text-xs text-muted-foreground mt-3 italic">Performed by Kim Collins, Licensed Esthetician · Menomonee Falls, WI</p>
         </motion.div>

@@ -1,3 +1,4 @@
+import { BOOKING_URL, PHONE_URL, PHONE_DISPLAY, HAS_PROMOTIONS } from "@/lib/content";
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ const NAV_LINKS = [
   { name: "Gallery", href: "#transformation-gallery" },
   { name: "Community", href: "#community-events" },
   { name: "Contact", href: "#contact" },
-];
+].filter((link) => link.href !== "#promotions" || HAS_PROMOTIONS);
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -79,14 +80,14 @@ export function Navbar() {
           <div className="col-span-2 row-start-2 flex items-center gap-3 sm:ml-auto sm:shrink-0">
 
             <a
-              href="tel:+18339245620"
+              href={PHONE_URL}
               className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-foreground hover:text-secondary transition-colors sm:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              aria-label="Call us at (833) 924-5620"
+              aria-label={`Call us at ${PHONE_DISPLAY}`}
             >
               <Phone className="w-4 h-4 text-secondary shrink-0" />
               <span className="sm:hidden">Call</span>
               <span className="hidden sm:inline whitespace-nowrap">
-                (833) 924-5620
+                {PHONE_DISPLAY}
               </span>
             </a>
 
@@ -96,7 +97,7 @@ export function Navbar() {
               size="sm"
               className="flex-1 sm:flex-none rounded-full px-5 sm:px-6 min-h-[44px] shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all text-sm whitespace-nowrap"
             >
-              <a href="https://lss-spa-wellness-llc.square.site/" target="_blank" rel="noopener noreferrer">
+              <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
                 Book Now
               </a>
             </Button>

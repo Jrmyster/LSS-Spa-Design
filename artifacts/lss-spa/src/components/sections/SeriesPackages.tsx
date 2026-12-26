@@ -1,86 +1,14 @@
+import { BOOKING_URL, PHONE_URL, SMS_URL, PHONE_DISPLAY } from "@/lib/content";
+import editableContent from "@/content/packages.json";
 import { motion } from "framer-motion";
 import { Snowflake, Zap, CalendarCheck, Phone } from "lucide-react";
 import { QRCodeLightbox } from "@/components/QRCodeLightbox";
 
-const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
 
-const CRYO_PACKAGES = [
-  {
-    label: "Cryo Face",
-    pack: "5-Pack",
-    price: "$1,000",
-    perSession: "$200/session",
-    savings: "$200",
-    badge: "Popular",
-    badgeColor: "bg-sky-500",
-  },
-  {
-    label: "Cryo Face",
-    pack: "10-Pack",
-    price: "$1,900",
-    perSession: "$190/session",
-    savings: "$300",
-    badge: "Best Value",
-    badgeColor: "bg-secondary",
-  },
-  {
-    label: "Cryo Body",
-    pack: "5-Pack",
-    price: "$1,500",
-    perSession: "$300/session",
-    savings: "$600",
-    badge: "Popular",
-    badgeColor: "bg-sky-500",
-  },
-  {
-    label: "Cryo Body",
-    pack: "10-Pack",
-    price: "$2,950",
-    perSession: "$295/session",
-    savings: "$900",
-    badge: "Max Savings",
-    badgeColor: "bg-secondary",
-  },
-];
 
-const RF_PACKAGES = [
-  {
-    label: "RF Face",
-    pack: "5-Pack",
-    price: "$1,000",
-    perSession: "$200/session",
-    savings: "$200",
-    badge: "Popular",
-    badgeColor: "bg-violet-500",
-  },
-  {
-    label: "RF Face",
-    pack: "10-Pack",
-    price: "$1,900",
-    perSession: "$190/session",
-    savings: "$300",
-    badge: "Best Value",
-    badgeColor: "bg-violet-700",
-  },
-  {
-    label: "RF Body",
-    pack: "5-Pack",
-    price: "$1,500",
-    perSession: "$300/session",
-    savings: "$600",
-    badge: "Popular",
-    badgeColor: "bg-violet-500",
-  },
-  {
-    label: "RF Body",
-    pack: "10-Pack",
-    price: "$2,950",
-    perSession: "$295/session",
-    savings: "$900",
-    badge: "Max Savings",
-    badgeColor: "bg-violet-700",
-  },
-];
+const CRYO_PACKAGES = editableContent.cryo;
+
+const RF_PACKAGES = editableContent.rf;
 
 interface PackageCardProps {
   label: string;
@@ -260,7 +188,7 @@ export function SeriesPackages() {
                 Book Now
               </a>
               <a
-                href="sms:+18339245620"
+                href={SMS_URL}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-foreground border border-sky-300 bg-white px-6 py-3 rounded-full hover:bg-sky-50 transition-colors whitespace-nowrap"
               >
                 <Phone className="w-4 h-4 text-secondary" />
@@ -278,11 +206,11 @@ export function SeriesPackages() {
           className="mt-6 text-center"
         >
           <a
-            href="tel:+18339245620"
+            href={PHONE_URL}
             className="inline-flex items-center gap-3 text-secondary font-bold text-xl hover:text-secondary/80 transition-colors"
           >
             <Phone className="w-5 h-5" />
-            (833) 924-5620
+            {PHONE_DISPLAY}
           </a>
           <p className="text-xs text-muted-foreground mt-1">Call or text to ask about any series package</p>
         </motion.div>

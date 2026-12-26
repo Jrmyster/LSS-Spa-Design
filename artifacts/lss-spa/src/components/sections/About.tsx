@@ -1,3 +1,4 @@
+import { BOOKING_URL, business } from "@/lib/content";
 import { motion } from "framer-motion";
 import { BadgeCheck, Dumbbell, FlaskConical, Store, ExternalLink, ArrowRight, Film } from "lucide-react";
 
@@ -194,7 +195,7 @@ export function About() {
               className="mb-10 flex justify-center md:justify-start"
             >
               <a
-                href="https://lss-spa-wellness-llc.square.site/"
+                href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-4 rounded-full shadow-lg shadow-sky-300/40 hover:shadow-sky-400/50 transition-all duration-200 group"

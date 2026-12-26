@@ -1,8 +1,9 @@
+import { BOOKING_URL, PREVIEW_MODE } from "@/lib/content";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, CheckCircle2, CalendarCheck, Copy, Check } from "lucide-react";
 
-const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
+
 
 interface Props {
   coupon: "MARCH20" | "REFER20" | "SPRING20";
@@ -83,6 +84,10 @@ export function CouponClaimModal({ coupon, title, onClose }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (PREVIEW_MODE) {
+      setError("Coupon requests are disabled in this preview. No information has been submitted.");
+      return;
+    }
     setError("");
 
     if (name.trim().length < 2) {
@@ -172,7 +177,9 @@ export function CouponClaimModal({ coupon, title, onClose }: Props) {
                   {title}
                 </h2>
                 <p className="text-sm text-muted-foreground mb-6 leading-snug">
-                  Enter your details and we'll reveal your exclusive 20% off code instantly.
+                  {PREVIEW_MODE
+                    ? "Coupon requests are disabled in this preview. No information will be submitted."
+                    : "Enter your details and we'll reveal your exclusive 20% off code instantly."}
                 </p>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -188,7 +195,7 @@ export function CouponClaimModal({ coupon, title, onClose }: Props) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Kim Collins"
-                      disabled={step === "submitting"}
+                      disabled={PREVIEW_MODE || step === "submitting"}
                       className={`w-full border-2 border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none ${theme.focusBorder} disabled:opacity-60 transition-colors`}
                     />
                   </div>
@@ -204,7 +211,7 @@ export function CouponClaimModal({ coupon, title, onClose }: Props) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      disabled={step === "submitting"}
+                      disabled={PREVIEW_MODE || step === "submitting"}
                       className={`w-full border-2 border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none ${theme.focusBorder} disabled:opacity-60 transition-colors`}
                     />
                   </div>
@@ -215,7 +222,7 @@ export function CouponClaimModal({ coupon, title, onClose }: Props) {
 
                   <button
                     type="submit"
-                    disabled={step === "submitting"}
+                    disabled={PREVIEW_MODE || step === "submitting"}
                     className={`w-full inline-flex items-center justify-center gap-2 ${theme.submitBtn} disabled:opacity-70 text-white font-bold text-base rounded-full py-3.5 transition-colors shadow-lg`}
                   >
                     {step === "submitting" ? (

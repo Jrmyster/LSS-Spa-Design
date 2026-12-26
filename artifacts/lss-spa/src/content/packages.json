@@ -1,0 +1,86 @@
+{
+  "cryo": [
+    {
+      "label": "Cryo Face",
+      "pack": "5-Pack",
+      "price": "$1,000",
+      "perSession": "$200/session",
+      "savings": "$200",
+      "badge": "Popular",
+      "badgeColor": "bg-sky-500",
+      "id": "cryo-1"
+    },
+    {
+      "label": "Cryo Face",
+      "pack": "10-Pack",
+      "price": "$1,900",
+      "perSession": "$190/session",
+      "savings": "$300",
+      "badge": "Best Value",
+      "badgeColor": "bg-secondary",
+      "id": "cryo-2"
+    },
+    {
+      "label": "Cryo Body",
+      "pack": "5-Pack",
+      "price": "$1,500",
+      "perSession": "$300/session",
+      "savings": "$600",
+      "badge": "Popular",
+      "badgeColor": "bg-sky-500",
+      "id": "cryo-3"
+    },
+    {
+      "label": "Cryo Body",
+      "pack": "10-Pack",
+      "price": "$2,950",
+      "perSession": "$295/session",
+      "savings": "$900",
+      "badge": "Max Savings",
+      "badgeColor": "bg-secondary",
+      "id": "cryo-4"
+    }
+  ],
+  "rf": [
+    {
+      "label": "RF Face",
+      "pack": "5-Pack",
+      "price": "$1,000",
+      "perSession": "$200/session",
+      "savings": "$200",
+      "badge": "Popular",
+      "badgeColor": "bg-violet-500",
+      "id": "rf-1"
+    },
+    {
+      "label": "RF Face",
+      "pack": "10-Pack",
+      "price": "$1,900",
+      "perSession": "$190/session",
+      "savings": "$300",
+      "badge": "Best Value",
+      "badgeColor": "bg-violet-700",
+      "id": "rf-2"
+    },
+    {
+      "label": "RF Body",
+      "pack": "5-Pack",
+      "price": "$1,500",
+      "perSession": "$300/session",
+      "savings": "$600",
+      "badge": "Popular",
+      "badgeColor": "bg-violet-500",
+      "id": "rf-3"
+    },
+    {
+      "label": "RF Body",
+      "pack": "10-Pack",
+      "price": "$2,950",
+      "perSession": "$295/session",
+      "savings": "$900",
+      "badge": "Max Savings",
+      "badgeColor": "bg-violet-700",
+      "id": "rf-4"
+    }
+  ]
+}

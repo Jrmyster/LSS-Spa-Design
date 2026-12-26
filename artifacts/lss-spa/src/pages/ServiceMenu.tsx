@@ -1,64 +1,17 @@
+import { BOOKING_URL, PHONE_URL, PHONE_DISPLAY, business } from "@/lib/content";
+import editableContent from "@/content/menu.json";
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Printer, Sparkles, Snowflake, PlusCircle, Tag, Phone, Globe } from "lucide-react";
 
-const SIGNATURE_GLOW = [
-  {
-    name: "Classic Facial",
-    description: "Includes signature mask & aroma therapy. A foundational corrective facial for all skin types.",
-    price: "$80.00",
-  },
-  {
-    name: "Hydra Facial",
-    description: "Infuses with beneficial comfort & hydration for lasting results.",
-    price: "$100.00",
-  },
-  {
-    name: "Cryo Facial With Coupler",
-    description: "Lifts, Tones, Brightens & Firms. Addresses signs of aging.",
-    price: "$200.00",
-    tag: "Specialty",
-  },
-  {
-    name: "Cryo Facial Upgrade",
-    description: "Cryo facial upgrade to any Signature Facial. Brightens, tones & firms. Takes years off appearance of your skin.",
-    price: "$175.00",
-  },
-  {
-    name: "Cryo Facial 10 Min Add On",
-    description: "Upgrade to any Classic Facial. Lifts, brightens & tones. Instantly refreshes — leaving you ready for your special event.",
-    price: "$80.00",
-  },
-];
+const SIGNATURE_GLOW = editableContent.signature;
 
-const ADVANCED_SCULPTING = [
-  {
-    name: "Cryo Shape or Tone (Body)",
-    description: "Lose inches or tighten & tone your body. Permanent fat cell destruction with no surgery or downtime.",
-    price: "$350.00",
-    tag: "Specialty",
-  },
-];
+const ADVANCED_SCULPTING = editableContent.sculpting;
 
 interface AddonRow { name: string; description: string; price: string; total: string; }
-const ADDON_SERVICES: AddonRow[] = [
-  { name: "Diamond Glow™", description: "Classic facial with DG upgrade. Exfoliates, infuses & extracts.", price: "$130.00", total: "$210.00" },
-  { name: "LED Light Therapy", description: "Addresses Aging, Hyperpigmentation, Acne, or Sensitive Skin.", price: "$50.00", total: "$130.00" },
-  { name: "NuFACE® Micro Current", description: "Lifts & firms.", price: "$20.00", total: "$100.00" },
-  { name: "NuFACE® Fix", description: "Targets smaller areas like eyes & mouth.", price: "$20.00", total: "$100.00" },
-  { name: "Pro Pen", description: "Intense Resurfacing. Addresses aging & acne scars.", price: "$100.00", total: "$180.00" },
-  { name: "Cold Hammer", description: "Soothes & Calms.", price: "$30.00", total: "$110.00" },
-  { name: "Chemical Peel", description: "Intense exfoliation. Ideal for sun-damaged skin, acne & fine lines & wrinkles.", price: "$50.00", total: "$130.00" },
-];
+const ADDON_SERVICES = editableContent.addons;
 
-const SERIES_PACKAGES = [
-  { service: "Classic Facial", deal: "Buy 5, Get 1 FREE", price: "$400", savings: "$80" },
-  { service: "LED Light Therapy", deal: "Buy 5, Get 1 FREE", price: "$250", savings: "$50" },
-  { service: "Diamond Glow™", deal: "Buy 5, Get 1 FREE", price: "$650", savings: "$130" },
-  { service: "Cryo Facial with Coupler", deal: "Buy 5, Get 1 FREE", price: "$1,000", savings: "$200" },
-  { service: "Cryo Shape or Tone — Series of 5", deal: "Get 1 additional service FREE", price: "$1,500", savings: "$600" },
-  { service: "Cryo Shape or Tone — Series of 10", deal: "Get 1 additional treatment FREE", price: "$2,750", savings: "$1,100" },
-];
+const SERIES_PACKAGES = editableContent.packages;
 
 function SectionHeader({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
   return (
@@ -246,15 +199,15 @@ export default function ServiceMenu() {
             <p className="text-sm text-muted-foreground mb-4">Book your appointment today — we'd love to see you!</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm">
               <a
-                href="tel:+18339245620"
+                href={PHONE_URL}
                 className="inline-flex items-center gap-2 font-bold text-foreground hover:text-amber-700 transition-colors"
               >
                 <Phone className="w-4 h-4 text-amber-500" />
-                (833) 924-5620
+                {PHONE_DISPLAY}
               </a>
               <span className="hidden sm:block text-muted-foreground">·</span>
               <a
-                href="https://lss-spa-wellness-llc.square.site/"
+                href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 font-bold text-sky-700 hover:text-sky-900 transition-colors"
@@ -366,7 +319,7 @@ export default function ServiceMenu() {
                     </div>
                     <div style={{ borderBottom: "1px solid #a8a29e", height: "15px", width: "100%" }} />
                     <div style={{ marginTop: "7px", fontSize: "7.5px", color: "#a8a29e", lineHeight: 1.4 }}>
-                      (833) 924-5620 · Menomonee Falls, WI
+                      {PHONE_DISPLAY} · Menomonee Falls, WI
                     </div>
                   </div>
                   <img

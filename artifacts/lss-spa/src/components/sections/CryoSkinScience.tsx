@@ -1,7 +1,8 @@
+import { BOOKING_URL } from "@/lib/content";
 import { motion } from "framer-motion";
 import { CheckCircle2, Snowflake, Zap, Layers, Sparkles, CalendarCheck } from "lucide-react";
 
-const BOOKING_URL = "https://lss-spa-wellness-llc.square.site/";
+
 
 const KEY_BENEFITS = [
   "Reduces Cellulite",

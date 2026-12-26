@@ -1,3 +1,4 @@
+import { BOOKING_URL, PHONE_URL, SMS_URL, EMAIL_URL, PHONE_DISPLAY, business, hoursForDisplay } from "@/lib/content";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, MessageSquare, Clock, Navigation, Info } from "lucide-react";
 import { PartnerSpotlight } from "@/components/sections/PartnerSpotlight";
@@ -65,10 +66,10 @@ export function Contact() {
                 <div>
                   <h3 className="font-semibold text-foreground text-lg">Phone</h3>
                   <a
-                    href="tel:+18339245620"
+                    href={PHONE_URL}
                     className="text-muted-foreground hover:text-secondary transition-colors"
                   >
-                    (833) 924-5620
+                    {PHONE_DISPLAY}
                   </a>
                 </div>
               </div>
@@ -81,10 +82,10 @@ export function Contact() {
                 <div>
                   <h3 className="font-semibold text-foreground text-lg">Email</h3>
                   <a
-                    href="mailto:lsswellness73@icloud.com"
+                    href={EMAIL_URL}
                     className="text-muted-foreground hover:text-secondary transition-colors break-all"
                   >
-                    lsswellness73@icloud.com
+                    {business.email}
                   </a>
                 </div>
               </div>
@@ -106,15 +107,7 @@ export function Contact() {
                     {/* Schedule grid */}
                     <div className="px-5 py-4">
                       <div className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-sm font-mono">
-                        {[
-                          { day: "Tuesday",   time: "2 pm – 8 pm",  open: true  },
-                          { day: "Wednesday", time: "2 pm – 8 pm",  open: true  },
-                          { day: "Thursday",  time: "2 pm – 8 pm",  open: true  },
-                          { day: "Friday",    time: "Closed",        open: false },
-                          { day: "Saturday",  time: "11 am – 6 pm", open: true  },
-                          { day: "Sunday",    time: "1 pm – 6 pm",  open: true  },
-                          { day: "Monday",    time: "Closed",        open: false },
-                        ].map(({ day, time, open }) => (
+                        {hoursForDisplay().map(({ day, time, open }) => (
                           <div key={day} className="contents">
                             <span className={`font-bold ${open ? "text-foreground" : "text-muted-foreground"}`}>
                               {day}
@@ -132,7 +125,7 @@ export function Contact() {
                         <span className="font-semibold text-amber-700">Note:</span> Hours are subject to change.
                         For the most accurate availability, please check our{" "}
                         <a
-                          href="https://lss-spa-wellness-llc.square.site/"
+                          href={BOOKING_URL}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-semibold text-secondary underline underline-offset-2 hover:text-secondary/80 transition-colors"
@@ -149,7 +142,7 @@ export function Contact() {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button size="lg" className="rounded-full text-base px-8 h-14" asChild>
-                <a href="https://lss-spa-wellness-llc.square.site/" target="_blank" rel="noopener noreferrer">
+                <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
                   Book Online via Square
                 </a>
               </Button>
@@ -179,31 +172,31 @@ export function Contact() {
 
               <div className="space-y-4">
                 <Button className="w-full h-14 rounded-xl text-base" asChild>
-                  <a href="mailto:lsswellness73@icloud.com">
+                  <a href={EMAIL_URL}>
                     <Mail aria-hidden="true" />
                     Email Kim
                   </a>
                 </Button>
                 <p className="text-sm text-muted-foreground text-center break-all">
-                  lsswellness73@icloud.com
+                  {business.email}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Button variant="outline" className="w-full h-14 rounded-xl text-base" asChild>
-                    <a href="tel:+18339245620">
+                    <a href={PHONE_URL}>
                       <Phone aria-hidden="true" />
                       Call
                     </a>
                   </Button>
                   <Button variant="outline" className="w-full h-14 rounded-xl text-base" asChild>
-                    <a href="sms:+18339245620">
+                    <a href={SMS_URL}>
                       <MessageSquare aria-hidden="true" />
                       Text
                     </a>
                   </Button>
                 </div>
                 <p className="text-sm text-muted-foreground text-center">
-                  (833) 924-5620
+                  {PHONE_DISPLAY}
                 </p>
               </div>
 
