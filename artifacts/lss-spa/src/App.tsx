@@ -10,7 +10,7 @@ import NotFound from "@/pages/not-found";
 import { BackToTop } from "@/components/BackToTop";
 import AdminStats from "@/pages/AdminStats";
 import { usePageTracking } from "@/hooks/useAnalytics";
-import { PREVIEW_MODE } from "@/lib/content";
+import { PREVIEW_MODE, BACKEND_PREVIEW_MODE } from "@/lib/content";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +45,11 @@ function App() {
           {PREVIEW_MODE && (
             <div role="status" className="bg-amber-100 px-4 py-3 text-center text-sm text-amber-950">
               Website preview for Kim — coupon submissions are disabled. Booking and contact links open the real services.
+            </div>
+          )}
+          {BACKEND_PREVIEW_MODE && (
+            <div role="status" className="bg-amber-100 px-4 py-3 text-center text-sm text-amber-950">
+              Private test website — use test details only. Booking and contact links open the real services.
             </div>
           )}
           <Router />

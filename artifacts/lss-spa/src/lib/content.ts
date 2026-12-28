@@ -10,6 +10,7 @@ export const PHONE_URL = `tel:${business.phone}`;
 export const SMS_URL = `sms:${business.phone}`;
 export const EMAIL_URL = `mailto:${business.email}`;
 export const PREVIEW_MODE = import.meta.env.VITE_SITE_PREVIEW === "true";
+export const BACKEND_PREVIEW_MODE = import.meta.env.VITE_BACKEND_PREVIEW === "true";
 export const HAS_PROMOTIONS = promotions.items.some((promotion) => promotion.enabled);
 
 export function hoursForDisplay(showMinutes = false) {
